@@ -1,0 +1,768 @@
+{
+  "products": [
+    {
+      "name": "சூரை மீன்",
+      "aliases": "சூரை, சூரைமீன், சூரை மீன்கள்",
+      "category": "tuna",
+      "type": "seafood",
+      "boost": true
+    },
+    {
+      "name": "இறால்",
+      "aliases": "இரால், இறால்கள், இறா, இறால் மீன்",
+      "category": "prawn",
+      "type": "seafood",
+      "boost": true
+    },
+    {
+      "name": "நண்டு",
+      "aliases": "நண்டுகள், கடல் நண்டு",
+      "category": "crab",
+      "type": "seafood",
+      "boost": true
+    },
+    {
+      "name": "கணவாய்",
+      "aliases": "கணவாய் மீன், கணவாய்மீன், கனவாய்",
+      "category": "squid",
+      "type": "seafood",
+      "boost": true
+    },
+    {
+      "name": "சிங்கிறால்",
+      "aliases": "சிங்கி இறால், சிங்கி இரால்",
+      "category": "lobster",
+      "type": "seafood",
+      "boost": true
+    },
+    {
+      "name": "மீன்",
+      "aliases": "மீன்கள், மீனு",
+      "category": "fish",
+      "type": "seafood",
+      "boost": true
+    },
+    {
+      "name": "பாறை மீன்",
+      "aliases": "பாறைமீன், பாறை",
+      "category": "fish",
+      "type": "seafood",
+      "boost": true
+    },
+    {
+      "name": "சூடை மீன்",
+      "aliases": "சூடை, சூடைமீன்",
+      "category": "fish",
+      "type": "seafood",
+      "boost": true
+    },
+    {
+      "name": "மத்தி மீன்",
+      "aliases": "மத்தி, மத்திமீன்",
+      "category": "fish",
+      "type": "seafood",
+      "boost": true
+    },
+    {
+      "name": "நெத்தலி மீன்",
+      "aliases": "நெத்தலி, நெத்தலிமீன், நெத்திலி, நெத்திலி மீன்",
+      "category": "fish",
+      "type": "seafood",
+      "boost": true
+    },
+    {
+      "name": "சீலா மீன்",
+      "aliases": "சீலா, சீலாமீன்",
+      "category": "fish",
+      "type": "seafood",
+      "boost": true
+    },
+    {
+      "name": "சுறா மீன்",
+      "aliases": "சுறா, சுறாமீன்",
+      "category": "fish",
+      "type": "seafood",
+      "boost": true
+    },
+    {
+      "name": "திருக்கை மீன்",
+      "aliases": "திருக்கை, திருக்கைமீன்",
+      "category": "fish",
+      "type": "seafood",
+      "boost": true
+    },
+    {
+      "name": "வாளை மீன்",
+      "aliases": "வாளை, வாளைமீன்",
+      "category": "fish",
+      "type": "seafood",
+      "boost": true
+    },
+    {
+      "name": "கானாங்கெளுத்தி",
+      "aliases": "கானாங்கெளுத்தி மீன், கானாங்கௌத்தி",
+      "category": "fish",
+      "type": "seafood",
+      "boost": true
+    },
+    {
+      "name": "கொடுவா மீன்",
+      "aliases": "கொடுவா, கொடுவாய் மீன், கொடுவாமீன்",
+      "category": "fish",
+      "type": "seafood",
+      "boost": true
+    },
+    {
+      "name": "கெளுத்தி மீன்",
+      "aliases": "கெளுத்தி, கெளுத்திமீன்",
+      "category": "fish",
+      "type": "seafood",
+      "boost": true
+    },
+    {
+      "name": "வாவல் மீன்",
+      "aliases": "வாவல், வாவல்மீன்",
+      "category": "fish",
+      "type": "seafood",
+      "boost": true
+    },
+    {
+      "name": "வஞ்சிரம் மீன்",
+      "aliases": "வஞ்சிரம், வஞ்சிரமீன்",
+      "category": "fish",
+      "type": "seafood",
+      "boost": true
+    },
+    {
+      "name": "கருவாடு",
+      "aliases": "காய்ந்த மீன், காயவைத்த மீன்",
+      "category": "dry-fish",
+      "type": "seafood",
+      "boost": true
+    },
+    {
+      "name": "நெத்தலிக் கருவாடு",
+      "aliases": "நெத்தலி கருவாடு, நெத்திலி கருவாடு",
+      "category": "dry-fish",
+      "type": "seafood",
+      "boost": false
+    },
+    {
+      "name": "சுறாக் கருவாடு",
+      "aliases": "சுறா கருவாடு",
+      "category": "dry-fish",
+      "type": "seafood",
+      "boost": false
+    },
+    {
+      "name": "சூரைக் கருவாடு",
+      "aliases": "சூரை கருவாடு",
+      "category": "dry-fish",
+      "type": "seafood",
+      "boost": false
+    },
+    {
+      "name": "வெள்ளை இறால்",
+      "aliases": "வெள்ளை இரால்",
+      "category": "prawn",
+      "type": "seafood",
+      "boost": false
+    },
+    {
+      "name": "புலி இறால்",
+      "aliases": "புலி இரால், புலியிறால்",
+      "category": "prawn",
+      "type": "seafood",
+      "boost": false
+    },
+    {
+      "name": "கூனி இறால்",
+      "aliases": "கூனி இரால்",
+      "category": "prawn",
+      "type": "seafood",
+      "boost": false
+    },
+    {
+      "name": "நீல நண்டு",
+      "aliases": "நீலநண்டு",
+      "category": "crab",
+      "type": "seafood",
+      "boost": false
+    },
+    {
+      "name": "களப்பு நண்டு",
+      "aliases": "களப்புநண்டு",
+      "category": "crab",
+      "type": "seafood",
+      "boost": false
+    },
+    {
+      "name": "கெண்டை மீன்",
+      "aliases": "கெண்டை, கெண்டைமீன்",
+      "category": "fish",
+      "type": "seafood",
+      "boost": false
+    },
+    {
+      "name": "அயிரை மீன்",
+      "aliases": "அயிரை, அயிரைமீன்",
+      "category": "fish",
+      "type": "seafood",
+      "boost": false
+    },
+    {
+      "name": "விரால் மீன்",
+      "aliases": "விரால், விரால்மீன்",
+      "category": "fish",
+      "type": "seafood",
+      "boost": false
+    },
+    {
+      "name": "திலாப்பியா மீன்",
+      "aliases": "திலாப்பியா, திலாபியா",
+      "category": "fish",
+      "type": "seafood",
+      "boost": false
+    },
+    {
+      "name": "சாளை மீன்",
+      "aliases": "சாளை, சாளைமீன்",
+      "category": "fish",
+      "type": "seafood",
+      "boost": false
+    },
+    {
+      "name": "அயிலை மீன்",
+      "aliases": "அயிலை, அயிலைமீன்",
+      "category": "fish",
+      "type": "seafood",
+      "boost": false
+    },
+    {
+      "name": "நெய் மீன்",
+      "aliases": "நெய்மீன்",
+      "category": "fish",
+      "type": "seafood",
+      "boost": false
+    },
+    {
+      "name": "காரல் மீன்",
+      "aliases": "காரல், காரல்மீன்",
+      "category": "fish",
+      "type": "seafood",
+      "boost": false
+    },
+    {
+      "name": "கிளி மீன்",
+      "aliases": "கிளிமீன்",
+      "category": "fish",
+      "type": "seafood",
+      "boost": false
+    },
+    {
+      "name": "கல் மீன்",
+      "aliases": "கல்மீன்",
+      "category": "fish",
+      "type": "seafood",
+      "boost": false
+    },
+    {
+      "name": "வாழைப்பழம்",
+      "aliases": "வாழை, வாழைப் பழம், வாழைப்பழங்கள்",
+      "category": "banana",
+      "type": "agri",
+      "boost": true
+    },
+    {
+      "name": "வாழைக்காய்",
+      "aliases": "வாழைக் காய், வாழைக்காய்கள்",
+      "category": "banana",
+      "type": "agri",
+      "boost": true
+    },
+    {
+      "name": "தக்காளி",
+      "aliases": "தக்காளிப்பழம், தக்காளிப் பழம், தக்காளி பழம்",
+      "category": "tomato",
+      "type": "agri",
+      "boost": true
+    },
+    {
+      "name": "கத்தரிக்காய்",
+      "aliases": "கத்தரி, கத்தரிக்கா, கத்தரிக்காய்கள்",
+      "category": "brinjal",
+      "type": "agri",
+      "boost": true
+    },
+    {
+      "name": "வெங்காயம்",
+      "aliases": "வெங்காயங்கள்",
+      "category": "onion",
+      "type": "agri",
+      "boost": true
+    },
+    {
+      "name": "சின்ன வெங்காயம்",
+      "aliases": "சின்னவெங்காயம், சிறிய வெங்காயம்",
+      "category": "onion",
+      "type": "agri",
+      "boost": true
+    },
+    {
+      "name": "பெரிய வெங்காயம்",
+      "aliases": "பெரியவெங்காயம், பல்லாரி வெங்காயம்",
+      "category": "onion",
+      "type": "agri",
+      "boost": true
+    },
+    {
+      "name": "மிளகாய்",
+      "aliases": "மிளகா, மிளகாய்கள்",
+      "category": "chilli",
+      "type": "agri",
+      "boost": true
+    },
+    {
+      "name": "பச்சை மிளகாய்",
+      "aliases": "பச்சைமிளகாய், பச்ச மிளகாய்",
+      "category": "chilli",
+      "type": "agri",
+      "boost": true
+    },
+    {
+      "name": "தேங்காய்",
+      "aliases": "தேங்காய்கள், தேங்கா",
+      "category": "coconut",
+      "type": "agri",
+      "boost": true
+    },
+    {
+      "name": "முருங்கைக்காய்",
+      "aliases": "முருங்கை காய், முருங்கக்காய், முருங்கைக்கா",
+      "category": "drumstick",
+      "type": "agri",
+      "boost": true
+    },
+    {
+      "name": "வெண்டைக்காய்",
+      "aliases": "வெண்டி, வெண்டிக்காய், வெண்டைக்கா",
+      "category": "okra",
+      "type": "agri",
+      "boost": true
+    },
+    {
+      "name": "பாகற்காய்",
+      "aliases": "பாவற்காய், பாகக்காய்",
+      "category": "bitter-gourd",
+      "type": "agri",
+      "boost": true
+    },
+    {
+      "name": "பூசணி",
+      "aliases": "பூசணிக்காய், பூசணிக்கா",
+      "category": "pumpkin",
+      "type": "agri",
+      "boost": true
+    },
+    {
+      "name": "போஞ்சி",
+      "aliases": "போன்சி, பீன்ஸ்",
+      "category": "beans",
+      "type": "agri",
+      "boost": true
+    },
+    {
+      "name": "பயறு",
+      "aliases": "பயற்றங்காய், பயத்தங்காய்",
+      "category": "beans",
+      "type": "agri",
+      "boost": true
+    },
+    {
+      "name": "மாம்பழம்",
+      "aliases": "மாம்பழங்கள், மாம் பழம்",
+      "category": "mango",
+      "type": "agri",
+      "boost": true
+    },
+    {
+      "name": "மாங்காய்",
+      "aliases": "மாங்காய்கள், மாங்கா",
+      "category": "mango",
+      "type": "agri",
+      "boost": true
+    },
+    {
+      "name": "நெல்",
+      "aliases": "நெல்லு",
+      "category": "rice",
+      "type": "agri",
+      "boost": true
+    },
+    {
+      "name": "அரிசி",
+      "aliases": "",
+      "category": "rice",
+      "type": "agri",
+      "boost": true
+    },
+    {
+      "name": "நிலக்கடலை",
+      "aliases": "வேர்க்கடலை, கச்சான்",
+      "category": "groundnut",
+      "type": "agri",
+      "boost": true
+    },
+    {
+      "name": "உருளைக்கிழங்கு",
+      "aliases": "உருளைக் கிழங்கு, உருளைக்கிழங்குகள்",
+      "category": "potato",
+      "type": "agri",
+      "boost": true
+    },
+    {
+      "name": "மரவள்ளிக்கிழங்கு",
+      "aliases": "மரவள்ளி, மரவள்ளிக் கிழங்கு, மரவள்ளி கிழங்கு",
+      "category": "cassava",
+      "type": "agri",
+      "boost": true
+    },
+    {
+      "name": "பப்பாளி",
+      "aliases": "பப்பாசி, பப்பாசிப்பழம், பப்பாளிப்பழம்",
+      "category": "papaya",
+      "type": "agri",
+      "boost": true
+    },
+    {
+      "name": "செத்தல் மிளகாய்",
+      "aliases": "செத்தல், காய்ந்த மிளகாய், உலர்ந்த மிளகாய்",
+      "category": "chilli",
+      "type": "agri",
+      "boost": false
+    },
+    {
+      "name": "கறி மிளகாய்",
+      "aliases": "கறிமிளகாய்",
+      "category": "chilli",
+      "type": "agri",
+      "boost": false
+    },
+    {
+      "name": "குடை மிளகாய்",
+      "aliases": "குடைமிளகாய்",
+      "category": "capsicum",
+      "type": "agri",
+      "boost": false
+    },
+    {
+      "name": "வெள்ளரிக்காய்",
+      "aliases": "வெள்ளரிக்கா",
+      "category": "cucumber",
+      "type": "agri",
+      "boost": false
+    },
+    {
+      "name": "புடலங்காய்",
+      "aliases": "புடோலங்காய், புடலை",
+      "category": "snake-gourd",
+      "type": "agri",
+      "boost": false
+    },
+    {
+      "name": "பீர்க்கங்காய்",
+      "aliases": "பீர்க்கு, பீர்க்காய்",
+      "category": "ridge-gourd",
+      "type": "agri",
+      "boost": false
+    },
+    {
+      "name": "சுரைக்காய்",
+      "aliases": "சுரக்காய், சுரைக்கா",
+      "category": "bottle-gourd",
+      "type": "agri",
+      "boost": false
+    },
+    {
+      "name": "வெள்ளைப் பூசணி",
+      "aliases": "வெள்ளை பூசணி, வெண்பூசணி",
+      "category": "ash-gourd",
+      "type": "agri",
+      "boost": false
+    },
+    {
+      "name": "கோவா",
+      "aliases": "முட்டைக்கோஸ், முட்டைக்கோசு, கோவாக் காய்",
+      "category": "cabbage",
+      "type": "agri",
+      "boost": false
+    },
+    {
+      "name": "காலிஃபிளவர்",
+      "aliases": "காலிபிளவர்",
+      "category": "cauliflower",
+      "type": "agri",
+      "boost": false
+    },
+    {
+      "name": "கரட்",
+      "aliases": "காரட், கேரட்",
+      "category": "carrot",
+      "type": "agri",
+      "boost": false
+    },
+    {
+      "name": "பீட்ரூட்",
+      "aliases": "பீற்றூட், பீட்ரூட் கிழங்கு",
+      "category": "beetroot",
+      "type": "agri",
+      "boost": false
+    },
+    {
+      "name": "முள்ளங்கி",
+      "aliases": "முள்ளங்கிக் கிழங்கு",
+      "category": "radish",
+      "type": "agri",
+      "boost": false
+    },
+    {
+      "name": "சர்க்கரைவள்ளிக்கிழங்கு",
+      "aliases": "வத்தாளங்கிழங்கு, சீனிக்கிழங்கு, வற்றாளைக் கிழங்கு",
+      "category": "sweet-potato",
+      "type": "agri",
+      "boost": false
+    },
+    {
+      "name": "கருணைக்கிழங்கு",
+      "aliases": "கருணை கிழங்கு",
+      "category": "yam",
+      "type": "agri",
+      "boost": false
+    },
+    {
+      "name": "சேப்பங்கிழங்கு",
+      "aliases": "சேம்பு, சேம்புக் கிழங்கு",
+      "category": "taro",
+      "type": "agri",
+      "boost": false
+    },
+    {
+      "name": "இஞ்சி",
+      "aliases": "இஞ்சிக் கிழங்கு",
+      "category": "ginger",
+      "type": "agri",
+      "boost": false
+    },
+    {
+      "name": "மஞ்சள் கிழங்கு",
+      "aliases": "மஞ்சள்கிழங்கு",
+      "category": "turmeric",
+      "type": "agri",
+      "boost": false
+    },
+    {
+      "name": "வெள்ளைப்பூண்டு",
+      "aliases": "வெள்ளை பூண்டு, பூண்டு",
+      "category": "garlic",
+      "type": "agri",
+      "boost": false
+    },
+    {
+      "name": "கறிவேப்பிலை",
+      "aliases": "கருவேப்பிலை, கறிவேப்பிலைகள்",
+      "category": "curry-leaves",
+      "type": "agri",
+      "boost": false
+    },
+    {
+      "name": "முருங்கைக்கீரை",
+      "aliases": "முருங்கை இலை, முருங்கை இலைகள்",
+      "category": "greens",
+      "type": "agri",
+      "boost": false
+    },
+    {
+      "name": "கீரை",
+      "aliases": "கீரைக் கட்டு",
+      "category": "greens",
+      "type": "agri",
+      "boost": false
+    },
+    {
+      "name": "வல்லாரை",
+      "aliases": "வல்லாரைக் கீரை, வல்லாரை கீரை",
+      "category": "greens",
+      "type": "agri",
+      "boost": false
+    },
+    {
+      "name": "பசலைக்கீரை",
+      "aliases": "பசலை, பசளி",
+      "category": "greens",
+      "type": "agri",
+      "boost": false
+    },
+    {
+      "name": "அகத்திக்கீரை",
+      "aliases": "அகத்தி இலை",
+      "category": "greens",
+      "type": "agri",
+      "boost": false
+    },
+    {
+      "name": "கொத்தமல்லி இலை",
+      "aliases": "மல்லி இலை",
+      "category": "coriander",
+      "type": "agri",
+      "boost": false
+    },
+    {
+      "name": "புதினா",
+      "aliases": "புதினா இலை",
+      "category": "mint",
+      "type": "agri",
+      "boost": false
+    },
+    {
+      "name": "தேசிக்காய்",
+      "aliases": "தேசி, எலுமிச்சை, எலுமிச்சம்பழம்",
+      "category": "lime",
+      "type": "agri",
+      "boost": false
+    },
+    {
+      "name": "அன்னாசிப்பழம்",
+      "aliases": "அன்னாசி, அன்னாசி பழம்",
+      "category": "pineapple",
+      "type": "agri",
+      "boost": false
+    },
+    {
+      "name": "கொய்யாப்பழம்",
+      "aliases": "கொய்யா, கொய்யா பழம்",
+      "category": "guava",
+      "type": "agri",
+      "boost": false
+    },
+    {
+      "name": "தர்பூசணி",
+      "aliases": "தர்பூசணிப் பழம், தர்பூசணி பழம்",
+      "category": "watermelon",
+      "type": "agri",
+      "boost": false
+    },
+    {
+      "name": "பலாப்பழம்",
+      "aliases": "பலா, பலாப் பழம்",
+      "category": "jackfruit",
+      "type": "agri",
+      "boost": false
+    },
+    {
+      "name": "பலாக்காய்",
+      "aliases": "பலாக் காய்",
+      "category": "jackfruit",
+      "type": "agri",
+      "boost": false
+    },
+    {
+      "name": "பனம்பழம்",
+      "aliases": "பனம்பழங்கள், பனம் பழம்",
+      "category": "palmyra",
+      "type": "agri",
+      "boost": false
+    },
+    {
+      "name": "நுங்கு",
+      "aliases": "பனை நுங்கு, பனநுங்கு",
+      "category": "palmyra",
+      "type": "agri",
+      "boost": false
+    },
+    {
+      "name": "பனங்கிழங்கு",
+      "aliases": "பனங் கிழங்கு",
+      "category": "palmyra",
+      "type": "agri",
+      "boost": false
+    },
+    {
+      "name": "இளநீர்",
+      "aliases": "இளநீர்க் காய்",
+      "category": "coconut",
+      "type": "agri",
+      "boost": false
+    },
+    {
+      "name": "செவ்விளநீர்",
+      "aliases": "செவ்விளநீர்க் காய்",
+      "category": "coconut",
+      "type": "agri",
+      "boost": false
+    },
+    {
+      "name": "எள்ளு",
+      "aliases": "எள்",
+      "category": "sesame",
+      "type": "agri",
+      "boost": false
+    },
+    {
+      "name": "சோளம்",
+      "aliases": "சோளக் கதிர், சோளக்கதிர்",
+      "category": "maize",
+      "type": "agri",
+      "boost": false
+    },
+    {
+      "name": "குரக்கன்",
+      "aliases": "கேழ்வரகு, ராகி",
+      "category": "finger-millet",
+      "type": "agri",
+      "boost": false
+    },
+    {
+      "name": "உளுந்து",
+      "aliases": "உழுந்து",
+      "category": "black-gram",
+      "type": "agri",
+      "boost": false
+    },
+    {
+      "name": "பச்சைப்பயறு",
+      "aliases": "பச்சைப் பயறு, பாசிப்பயறு",
+      "category": "green-gram",
+      "type": "agri",
+      "boost": false
+    },
+    {
+      "name": "கௌபி",
+      "aliases": "கெளப்பி, கவ்பி",
+      "category": "cowpea",
+      "type": "agri",
+      "boost": false
+    },
+    {
+      "name": "பச்சரிசி",
+      "aliases": "பச்சை அரிசி",
+      "category": "rice",
+      "type": "agri",
+      "boost": false
+    },
+    {
+      "name": "சிவப்பு அரிசி",
+      "aliases": "சிவப்பரிசி",
+      "category": "rice",
+      "type": "agri",
+      "boost": false
+    },
+    {
+      "name": "சம்பா அரிசி",
+      "aliases": "சம்பா",
+      "category": "rice",
+      "type": "agri",
+      "boost": false
+    }
+  ],
+  "extraTerms": "கிலோ, ரூபாய், முல்லைத்தீவு, புதுக்குடியிருப்பு"
+}

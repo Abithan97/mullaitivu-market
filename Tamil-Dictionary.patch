@@ -1,0 +1,1453 @@
+diff --git a/TAMIL-DICTIONARY.md b/TAMIL-DICTIONARY.md
+new file mode 100644
+index 0000000..404838f
+--- /dev/null
++++ b/TAMIL-DICTIONARY.md
+@@ -0,0 +1,35 @@
++# Tamil product dictionary
++
++## Update an existing Mullaitivu-Cloud-Sarvam installation
++
++Keep the existing project and database. Save your changes or back up the folder first. Extract Mullaitivu-Tamil-Dictionary.zip in Downloads. Stop the running project with Control+C. Open the original project root in Cursor and run the following.
++
++```sh
++git apply --check "$HOME/Downloads/Mullaitivu-Tamil-Dictionary/Tamil-Dictionary.patch" &&
++git apply "$HOME/Downloads/Mullaitivu-Tamil-Dictionary/Tamil-Dictionary.patch" &&
++npm test && npm run dev
++```
++
++If you extracted the folder elsewhere, replace the path with the actual location. If Git reports a conflict, leave your edits in place and compare the named files with the project folder in the ZIP. The patch only targets the Sarvam version and needs no new packages. It does not replace your .env files, database, uploads, chat script or package manifests. The project folder is a complete alternative source copy based on the original Sarvam ZIP. Use one installation method. Existing deployments should publish both the CMS and the marketplace from the same revision.
++
++## Add products and aliases
++
++1. Open http://localhost:3000/admin and sign in as a Payload administrator. Choose Tamil dictionary under Globals.
++2. Expand an existing product to add aliases, or choose Add Product. Use a short Tamil name such as சூரை மீன் and comma-separated alternatives such as சூரை, சூரைமீன், சூரை மீன்கள். The name is the title a producer sees. Do not repeat it among the alternatives.
++3. Choose Seafood or Agriculture. Enter an English category such as tuna. Use an existing category where possible to keep reports and pricing consistent.
++4. Select the Sarvam checkbox to include the main name in future speech requests. The extra hints field is for units, locations and other vocabulary. Use only public terms. All products and aliases are available to signed-in producers. Sarvam receives the selected names and extra hints, even when the producer talks about a different product.
++5. Save and refresh the listing form. Your changes use the shared MongoDB database. The app uses bundled defaults before the first save and if it cannot fetch the latest dictionary. Existing listings are unchanged.
++
++The starting list contains 109 names and 202 aliases. Review names and categories with local sellers. The CSV in this download is a reference copy. Future changes should be made in Payload. No CSV import is required.
++
++Sarvam accepts at most 50 distinct speech hints per request, each at most 64 characters. The defaults use 44 product names and 4 extra hints, leaving two slots. If the list is full, uncheck a product to make space. Unchecked products still match transcripts. A speech hint can influence spelling and does not train the model. See [Sarvam keyterms](https://docs.sarvam.ai/api/api-guides-tutorials/speech-to-text/how-to/keyterms).
++
++## Test without spending credits
++
++Sign in as a producer at http://localhost:5173/new and choose Type or paste Tamil. Paste the following sentence.
++
++> சூரை மீன் 300 கிலோ, ஒரு கிலோ 800 ரூபாய்.
++
++Check that the preview shows சூரை மீன், Seafood, tuna, 300 kg and 800 LKR per kg. Select Apply to form. The price is the unit price. Review everything before publishing. Try the same sentence by microphone to check actual speech recognition.
++
++The matcher prefers the longest Tamil name or alias at each word position. If two different products match, it leaves the title for manual review. Use one listing per product. Exact Tamil spellings and aliases determine the Tamil match, so add recurring transcription variants in Payload. The original English and Sinhala similarity suggestions remain available.
+diff --git a/UKI-DEMO.md b/UKI-DEMO.md
+index 6d01059..718d622 100644
+--- a/UKI-DEMO.md
++++ b/UKI-DEMO.md
+@@ -18,7 +18,7 @@ Use two separate browser profiles so a producer and buyer can stay signed in. Us
+ 
+ ## Explain the AI
+ 
+-The category classifier in client/src/category.js uses one-nearest-neighbour classification. The training examples are hand-labelled English, Tamil and Sinhala product names and aliases. For each word in the title, the model builds a set of consecutive two-character sequences including word boundaries. It compares these binary features with each example using cosine similarity. It retains the best match per category. It abstains below 0.66 similarity or when the top two categories differ by less than 0.08. These are heuristic thresholds, not calibrated probabilities. The seller decides whether to apply the suggested product and department.
++Tamil titles use the longest matching name or alias in the Payload dictionary. Separate matched products require manual review. The English and Sinhala category classifier in client/src/category.js uses one-nearest-neighbour classification with hand-labelled names and aliases. For each word in the title, the model builds a set of consecutive two-character sequences including word boundaries. It compares these binary features with each example using cosine similarity. It retains the best match per category. It abstains below 0.66 similarity or when the top two categories differ by less than 0.08. These are heuristic thresholds, not calibrated probabilities. The seller decides whether to apply the suggested product and department.
+ 
+ Try “Garden tomatos”, “புதிய மீன்”, “නැවුම් කෙසෙල්” and “Prawns and bananas”. The last one should give no suggestion. Some synonyms, short words and misspellings will fail. The included tests are smoke tests. To measure accuracy, collect independent labelled titles with permission, keep them out of training and report correct, incorrect and abstained counts per language.
+ 
+@@ -37,4 +37,4 @@ The recruitment brief requires an accessible deployment URL, GitHub repository,
+ 
+ ## Voice demo option
+ 
+-Before recording, check microphone permission and complete a trial run on the same browser and origin. In the listing segment speak a short Tamil sentence, show the editable transcript, check the unit price and apply it. Describe the distinction between Sarvam Saaras V4 speech recognition, similarity-based category prediction and rule-based number extraction. Correct errors openly. The sample audio used in development was synthetic and is not customer validation.
++Before recording, check microphone permission and complete a trial run on the same browser and origin. In the listing segment speak a short Tamil sentence, show the editable transcript, check the unit price and apply it. Describe the distinction between Sarvam Saaras V4 speech recognition, Tamil phrase matching, similarity-based category prediction and rule-based number extraction. Correct errors openly. The sample audio used in development was synthetic and is not customer validation.
+diff --git a/client/src/category.js b/client/src/category.js
+index 84858dc..0ab70c5 100644
+--- a/client/src/category.js
++++ b/client/src/category.js
+@@ -1,20 +1,21 @@
++import defaults from '../../cms/tamil-dictionary.json' with {type:'json'}
+ // 1-nearest-neighbour classifier. Each alias is a labelled training example.
+ // Synthetic examples only. Product names are deliberately separate from prices.
+ const examples={
+   seafood:{
+-    prawn:'prawn prawns shrimp shrimps இறால் இறால்கள் ඉස්සන් ඉස්සා',
+-    crab:'crab crabs நண்டு நண்டுகள் කකුළුවන් කකුළුවා',
+-    fish:'fish mackerel sardine sardines seer மீன் மீன்கள் கானாங்கெளுத்தி மத்தி මාළු මාලු',
+-    tuna:'tuna சூரை කෙලවල්ලා', squid:'squid cuttlefish கணவாய் දැල්ලන්',
+-    lobster:'lobster சிங்கிறால் පොකිරිස්සන්'
++    prawn:'prawn prawns shrimp shrimps ඉස්සන් ඉස්සා',
++    crab:'crab crabs කකුළුවන් කකුළුවා',
++    fish:'fish mackerel sardine sardines seer මාළු මාලු',
++    tuna:'tuna කෙලවල්ලා', squid:'squid cuttlefish දැල්ලන්',
++    lobster:'lobster පොකිරිස්සන්'
+   },
+   agri:{
+-    banana:'banana bananas வாழை வாழைப்பழம் வாழைக்காய் කෙසෙල්',
+-    tomato:'tomato tomatoes தக்காளி තක්කාලි', mango:'mango mangoes மாம்பழம் மாங்காய் අඹ',
+-    brinjal:'brinjal brinjals eggplant aubergine கத்தரிக்காய் වම්බටු',
+-    coconut:'coconut coconuts தேங்காய் පොල්', onion:'onion onions shallots வெங்காயம் ළූණු ලූනු',
+-    chilli:'chilli chillies chili மிளகாய் මිරිස්', beans:'bean beans பயறு போஞ்சி බෝංචි',
+-    pumpkin:'pumpkin பூசணி වට්ටක්කා', rice:'rice paddy அரிசி நெல் සහල් වී'
++    banana:'banana bananas කෙසෙල්',
++    tomato:'tomato tomatoes තක්කාලි', mango:'mango mangoes අඹ',
++    brinjal:'brinjal brinjals eggplant aubergine වම්බටු',
++    coconut:'coconut coconuts පොල්', onion:'onion onions shallots ළූණු ලූනු',
++    chilli:'chilli chillies chili මිරිස්', beans:'bean beans බෝංචි',
++    pumpkin:'pumpkin වට්ටක්කා', rice:'rice paddy සහල් වී'
+   }
+ }
+ function vector(word){
+@@ -25,18 +26,61 @@ function vector(word){
+ }
+ const training=Object.entries(examples).flatMap(([type,classes])=>Object.entries(classes).flatMap(
+   ([category,aliases])=>aliases.normalize().split(' ').map(word=>({category,type,grams:vector(word)}))))
+-export function suggest(title){
++function suggestOther(title){
+   const best=new Map()
+-  for(const word of title.slice(0,300).normalize().toLowerCase().match(/[\p{L}\p{M}]+/gu)||[]){
++  for(const word of title.slice(0,600).normalize().toLowerCase().match(/[\p{L}\p{M}]+/gu)||[]){
+     const input=vector(word)
+     for(const {category,type,grams} of training){
+       let common=0
+       for(const gram of input) if(grams.has(gram)) common++
+       const score=common/Math.sqrt(input.size*grams.size)
+-      if(score>=0.66 && score>(best.get(category)?.score||0)) best.set(category,{category,type,score})
++      if(score>=0.66 && score>(best.get(category)?.score||0)) best.set(category,{category,type,score,title:word})
+     }
+   }
+   const [first,second]=[...best.values()].sort((a,b)=>b.score-a.score)
+   if(!first || (second && first.score-second.score<0.08)) return null
+-  return {category:first.category,type:first.type}
++  return {category:first.category,type:first.type,title:first.title}
++}
++
++// Longest phrase at each position wins. Distinct products still need human review.
++const indices=new WeakMap()
++function indexFor(products){
++  if(indices.has(products))return indices.get(products)
++  const index=new Map()
++  for(const row of products){
++    for(const term of [row.name,...(row.aliases||'').split(/[,\n]/)]){
++      const words=term.normalize().toLowerCase().trim().split(/\s+/)
++      if(!words[0])continue
++      if(!index.has(words[0]))index.set(words[0],[])
++      index.get(words[0]).push({words,row})
++    }
++  }
++  for(const options of index.values())options.sort((a,b)=>b.words.length-a.words.length)
++  indices.set(products,index)
++  return index
++}
++
++export function matchProduct(text,products=defaults.products){
++  const tokens=text.slice(0,600).normalize().toLowerCase().replace(/[\u200b-\u200d]/g,'')
++    .match(/[\p{L}\p{M}]+|\d+|[,.;!?]/gu)||[]
++  const index=indexFor(products)
++  const rest=[]
++  let selected
++  for(let i=0;i<tokens.length;){
++    const match=index.get(tokens[i])?.find(option=>option.words.every((w,j)=>tokens[i+j]===w))
++    if(!match){rest.push(tokens[i++]);continue}
++    if(selected&&selected!==match.row)return null
++    selected=match.row
++    i+=match.words.length
++  }
++  const other=suggestOther(rest.filter(w=>!/[\u0b80-\u0bff]/.test(w)).join(' '))
++  if(!selected)return other
++  const category=selected.category.trim().toLowerCase()
++  if(other && other.category!==category)return null
++  return {title:selected.name.normalize().trim(),category,type:selected.type}
++}
++
++export function suggest(title,products){
++  const match=matchProduct(title,products)
++  return match?{category:match.category,type:match.type}:null
+ }
+diff --git a/client/src/components/Suggestion.jsx b/client/src/components/Suggestion.jsx
+index 507fc11..87f4908 100644
+--- a/client/src/components/Suggestion.jsx
++++ b/client/src/components/Suggestion.jsx
+@@ -1,8 +1,8 @@
+ import {suggest} from '../category.js'
+ import {useLang} from '../context/LangContext.jsx'
+-export default function Suggestion({f,setF}){
++export default function Suggestion({f,setF,products}){
+   const {t,lang}=useLang()
+-  const guess=suggest(f.title)
++  const guess=suggest(f.title,products)
+   if(!guess || (guess.category===f.category && guess.type===f.type))return null
+   const [label,apply]=({en:['Suggested category','Apply'],ta:['பரிந்துரைக்கப்பட்ட வகை','பயன்படுத்து'],si:['යෝජිත වර්ගය','යොදන්න']})[lang]||['Suggested category','Apply']
+   return <aside className="suggestion" aria-live="polite"><span>{label} · <strong>{t(guess.type)} / {guess.category}</strong></span>
+diff --git a/client/src/components/TamilVoice.jsx b/client/src/components/TamilVoice.jsx
+index 1520dbc..e37cadd 100644
+--- a/client/src/components/TamilVoice.jsx
++++ b/client/src/components/TamilVoice.jsx
+@@ -8,7 +8,7 @@ function release(job){
+   job.stream?.getTracks().forEach(track=>track.stop())
+   job.controller?.abort()
+ }
+-export default function TamilVoice({f,setF,busy,setBusy}){
++export default function TamilVoice({f,setF,busy,setBusy,products}){
+   const {t}=useLang()
+   const current=useRef(null)
+   const [status,setStatus]=useState('')
+@@ -16,7 +16,7 @@ export default function TamilVoice({f,setF,busy,setBusy}){
+   const [open,setOpen]=useState(false)
+   const [count,setCount]=useState(0)
+   const [error,setError]=useState('')
+-  const draft=parseVoice(text)
++  const draft=parseVoice(text,products)
+   const active=busy==='voice'
+   useEffect(()=>()=>{const job=current.current;current.current=null;if(job)release(job)},[])
+   function end(job,key='',next=''){
+diff --git a/client/src/pages/EditListing.jsx b/client/src/pages/EditListing.jsx
+index befa862..8e24ab7 100644
+--- a/client/src/pages/EditListing.jsx
++++ b/client/src/pages/EditListing.jsx
+@@ -1,3 +1,4 @@
++import {useTamilProducts} from '../useTamilProducts.js'
+ import TamilVoice from '../components/TamilVoice.jsx'
+ import Suggestion from '../components/Suggestion.jsx'
+ import Descriptions from '../components/Descriptions.jsx';
+@@ -8,6 +9,7 @@ import { useLang } from '../context/LangContext.jsx';
+ 
+ export default function EditListing() {
+   const { id } = useParams();
++  const products = useTamilProducts()
+   const nav = useNavigate();
+   const { t } = useLang();
+   const [f, setF] = useState(null);
+@@ -38,9 +40,9 @@ export default function EditListing() {
+     <form className="panel wide" onSubmit={submit}>
+       <img className="page-photo" src={f.type === 'agri' ? '/images/produce.webp' : '/images/seafood.webp'} alt="" />
+       <h2>{t('editListing')}</h2>
+-      <TamilVoice f={f} setF={setF} busy={busy} setBusy={setBusy}/>
++      <TamilVoice products={products} f={f} setF={setF} busy={busy} setBusy={setBusy}/>
+       <label>{t('title')}<input lang="ta" required value={f.title} onChange={set('title')} /></label>
+-      <Suggestion f={f} setF={setF}/>
++      <Suggestion products={products} f={f} setF={setF}/>
+       <div className="row">
+         <label>{t('type')}<select value={f.type} onChange={set('type')}><option value="seafood">{t('seafood')}</option><option value="agri">{t('agri')}</option></select></label>
+         <label>{t('category')}<input required value={f.category} onChange={set('category')} /></label>
+diff --git a/client/src/pages/NewListing.jsx b/client/src/pages/NewListing.jsx
+index 1316062..29bdd54 100644
+--- a/client/src/pages/NewListing.jsx
++++ b/client/src/pages/NewListing.jsx
+@@ -1,3 +1,4 @@
++import {useTamilProducts} from '../useTamilProducts.js'
+ import {useLang} from '../context/LangContext.jsx'
+ import TamilVoice from '../components/TamilVoice.jsx'
+ import Suggestion from '../components/Suggestion.jsx'
+@@ -8,6 +9,7 @@ import { api } from '../api.js';
+ 
+ export default function NewListing() {
+   const {t}=useLang()
++  const products = useTamilProducts()
+   const nav = useNavigate();
+   const [f, setF] = useState({ title: '', descTamil: '', descEng: '', descSinhala: '', type: 'seafood', category: '', quantity: '', unit: 'kg', price: '', qualityTag: 'good' });
+   const [image, setImage] = useState(null);
+@@ -32,9 +34,9 @@ export default function NewListing() {
+     <form className="panel wide" onSubmit={submit}>
+       <img className="page-photo" src={f.type === 'agri' ? '/images/produce.webp' : '/images/seafood.webp'} alt="" />
+       <h2>{t('addListing')}</h2>
+-      <TamilVoice f={f} setF={setF} busy={busy} setBusy={setBusy}/>
++      <TamilVoice products={products} f={f} setF={setF} busy={busy} setBusy={setBusy}/>
+       <label>{t('title')}<input lang="ta" required value={f.title} onChange={set('title')} /></label>
+-      <Suggestion f={f} setF={setF}/>
++      <Suggestion products={products} f={f} setF={setF}/>
+       <div className="row">
+         <label>{t('type')}<select value={f.type} onChange={set('type')}><option value="seafood">{t('seafood')}</option><option value="agri">{t('agri')}</option></select></label>
+         <label>{t('category')}<input required value={f.category} onChange={set('category')} /></label>
+diff --git a/client/src/useTamilProducts.js b/client/src/useTamilProducts.js
+new file mode 100644
+index 0000000..bbb2076
+--- /dev/null
++++ b/client/src/useTamilProducts.js
+@@ -0,0 +1,21 @@
++import {useEffect,useState} from 'react'
++import {api} from './api.js'
++
++// Use bundled products until the latest dictionary arrives. Reload when returning from Payload.
++export function useTamilProducts(){
++  const [products,setProducts]=useState()
++  useEffect(()=>{
++    let request=0
++    async function refresh(){
++      const current=++request
++      try{
++        const rows=await api('/tamil-products')
++        if(current===request && Array.isArray(rows) && rows.length)setProducts(rows)
++      }catch{ /* Keep the last working dictionary. */ }
++    }
++    refresh()
++    window.addEventListener('focus',refresh)
++    return ()=>{request++;window.removeEventListener('focus',refresh)}
++  },[])
++  return products
++}
+diff --git a/client/src/voice.js b/client/src/voice.js
+index cabc832..6ac79d8 100644
+--- a/client/src/voice.js
++++ b/client/src/voice.js
+@@ -1,4 +1,4 @@
+-import {suggest} from './category.js'
++import {matchProduct} from './category.js'
+ 
+ const numbers=new Map()
+ function add(names,values){
+@@ -7,7 +7,7 @@ function add(names,values){
+ add('ஒரு ஒன்று இரண்டு மூன்று நான்கு ஐந்து ஆறு ஏழு எட்டு ஒன்பது பத்து பதினொன்று பன்னிரண்டு பதின்மூன்று பதினான்கு பதினைந்து பதினாறு பதினேழு பதினெட்டு பத்தொன்பது',[1,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19])
+ add('இருபது முப்பது நாற்பது ஐம்பது அறுபது எழுபது எண்பது தொண்ணூறு',[20,30,40,50,60,70,80,90])
+ add('இருபத்து முப்பத்து நாற்பத்து ஐம்பத்து அறுபத்து எழுபத்து எண்பத்து தொண்ணூற்று',[20,30,40,50,60,70,80,90])
+-add('நூறு நூற்று இருநூறு முந்நூறு நானூறு ஐநூறு அறுநூறு எழுநூறு எண்ணூறு தொள்ளாயிரம் ஆயிரம் ஆயிரத்து இரண்டாயிரம் மூவாயிரம் ஐயாயிரம்',[100,100,200,300,400,500,600,700,800,900,1000,1000,2000,3000,5000])
++add('நூறு நூற்று இருநூறு முந்நூறு நானூறு ஐநூறு அறுநூறு எழுநூறு எண்ணூறு தொள்ளாயிரம் ஆயிரம் ஆயிரத்து ஆயிரத்தி இரண்டாயிரம் மூவாயிரம் ஐயாயிரம்',[100,100,200,300,400,500,600,700,800,900,1000,1000,1000,2000,3000,5000])
+ const units={கிலோ:'kg',கிலோகிராம்:'kg',கிலோக்கள்:'kg',kg:'kg',kgs:'kg',கட்டு:'bundles',கட்டுகள்:'bundles',bundles:'bundles',pieces:'pieces',துண்டுகள்:'pieces',எண்ணிக்கை:'pieces',பீஸ்:'pieces'}
+ function value(words){
+   let total=0,group=0
+@@ -19,32 +19,28 @@ function value(words){
+   }
+   return total+group
+ }
+-export function parseVoice(source){
++export function parseVoice(source,products){
+   const text=source.trim().normalize()
+   if(!text)return {}
+   const tokens=text.toLowerCase().replace(/[௦-௯]/g,c=>String(c.charCodeAt(0)-0xbe6))
+     .replace(/(\d),(?=\d{3}(?!\d))/g,'$1').replace(/கிலோ\s*கிராம்/g,'கிலோ')
+     .match(/[\p{L}\p{M}]+|\d+(?:\.\d+)?|₹|₨/gu)||[]
+   const draft={descTamil:text}
+-  const guess=suggest(text)
+-  if(guess){
+-    Object.assign(draft,guess)
+-    const matched=tokens.find(w=>suggest(w)?.category===guess.category)
+-    draft.title=matched==='இரால்'?'இறால்':matched||guess.category
+-  }
++  const guess=matchProduct(text,products)
++  if(guess) Object.assign(draft,guess)
+   const amounts=[],prices=[]
+   const money=/^(ரூபாய்|ரூபா|ரூபாய்கள்|ரூ|rs|lkr|₹|₨)$/
+   for(let i=0;i<tokens.length;){
+     const start=i
+     if(numbers.has(tokens[i])){
+       while(numbers.has(tokens[i]))i++
+-      // Whisper can mix written place values with digits, e.g. ஆயிரத்து 500.
+-      if(/^(ஆயிரத்து|நூற்று|இருபத்து|முப்பத்து|நாற்பத்து|ஐம்பத்து|அறுபத்து|எழுபத்து|எண்பத்து|தொண்ணூற்று)$/.test(tokens[i-1]) && /^\d/.test(tokens[i]))i++
++      // Transcripts can mix written place values with digits, e.g. ஆயிரத்து 500.
++      if(/^(ஆயிரத்து|ஆயிரத்தி|நூற்று|இருபத்து|முப்பத்து|நாற்பத்து|ஐம்பத்து|அறுபத்து|எழுபத்து|எண்பத்து|தொண்ணூற்று)$/.test(tokens[i-1]) && /^\d/.test(tokens[i]))i++
+     }else if(/^\d/.test(tokens[i])){
+       i++
+-      if(['ஆயிரம்','ஆயிரத்து','நூறு','நூற்று'].includes(tokens[i])){
++      if(['ஆயிரம்','ஆயிரத்து','ஆயிரத்தி','நூறு','நூற்று'].includes(tokens[i])){
+         while(numbers.has(tokens[i]))i++
+-        if(['ஆயிரத்து','நூற்று'].includes(tokens[i-1]) && /^\d/.test(tokens[i]))i++
++        if(['ஆயிரத்து','ஆயிரத்தி','நூற்று'].includes(tokens[i-1]) && /^\d/.test(tokens[i]))i++
+       }
+     }
+     else{i++;continue}
+diff --git a/client/tests/dictionary.test.js b/client/tests/dictionary.test.js
+new file mode 100644
+index 0000000..3375e88
+--- /dev/null
++++ b/client/tests/dictionary.test.js
+@@ -0,0 +1,40 @@
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import defaults from '../../cms/tamil-dictionary.json' with {type:'json'}
++import {parseVoice} from '../src/voice.js'
++import {suggest} from '../src/category.js'
++
++test('full tuna phrase wins over generic fish without changing the figures',()=>{
++  const descTamil='சூரை மீன் 300 கிலோ, ஒரு கிலோ 800 ரூபாய்.'
++  assert.deepEqual(parseVoice(descTamil),{descTamil,title:'சூரை மீன்',category:'tuna',type:'seafood',quantity:'300',unit:'kg',price:'800'})
++  assert.deepEqual(suggest('சூரை மீன்'),{category:'tuna',type:'seafood'})
++  assert.equal(parseVoice('சூரைமீன்').title,'சூரை மீன்')
++  assert.equal(parseVoice('சுறா மீன்').title,'சுறா மீன்')
++})
++test('all default names and aliases resolve to one canonical product',()=>{
++  const seen=new Set()
++  for (const row of defaults.products){
++    for(const alias of [row.name,...row.aliases.split(',').map(s=>s.trim()).filter(Boolean)]){
++      assert.ok(!seen.has(alias.normalize()),alias)
++      seen.add(alias.normalize())
++      const draft=parseVoice(alias+' 20 கிலோ ஒரு கிலோ 500 ரூபாய்')
++      assert.equal(draft.title,row.name.normalize(),alias)
++      assert.equal(draft.category,row.category,alias)
++      assert.equal(draft.type,row.type,alias)
++    }
++  }
++})
++test('separate products remain ambiguous, including two generic fish categories',()=>{
++  for(const s of ['சூரை மீன் மற்றும் இறால்','மத்தி மீன், பாறை மீன்','சூரை மீன் and prawns']){
++    assert.equal(parseVoice(s).title,undefined)
++    assert.equal(suggest(s),null)
++  }
++})
++test('Payload products can rename and add aliases without changing the transcript',()=>{
++  const rows=[{name:'நாட்டுத் தக்காளி',category:'tomato',type:'agri',aliases:'நாட்டு தக்காளி, நாட்டுதக்காளி'}]
++  const text='நாட்டு தக்காளி ௧௦ கிலோ'
++  assert.equal(parseVoice(text,rows).title,'நாட்டுத் தக்காளி')
++  assert.equal(parseVoice(text,rows).descTamil,text)
++  assert.equal(parseVoice('சூரை மீன்',rows).title,undefined)
++})
++test('spoken price variant',()=>assert.equal(parseVoice('இறால் 50 கிலோ ஒரு கிலோ ஆயிரத்தி ஐநூறு ரூபா').price,'1500'))
+diff --git a/client/vite.config.js b/client/vite.config.js
+index 21f2637..f316614 100644
+--- a/client/vite.config.js
++++ b/client/vite.config.js
+@@ -2,5 +2,5 @@ import { defineConfig } from 'vite';
+ import react from '@vitejs/plugin-react';
+ export default defineConfig({
+   plugins: [react()],
+-  server: { proxy: { '/api': 'http://localhost:5001', '/uploads': 'http://localhost:5001' } },
++  server: { fs:{allow:['.', '../cms/tamil-dictionary.json']}, proxy: { '/api': 'http://localhost:5001', '/uploads': 'http://localhost:5001' } },
+ });
+diff --git a/cms/TamilProductLabel.tsx b/cms/TamilProductLabel.tsx
+new file mode 100644
+index 0000000..a59a871
+--- /dev/null
++++ b/cms/TamilProductLabel.tsx
+@@ -0,0 +1,6 @@
++'use client'
++import { useRowLabel } from '@payloadcms/ui'
++export function TamilProductLabel(){
++  const {data}=useRowLabel<{name?:string;category?:string;boost?:boolean}>()
++  return <span>{data?.name || 'New product'}{data?.category && ' · '+data.category}{data?.boost && ' · Sarvam'}</span>
++}
+diff --git a/cms/app/admin/importMap.js b/cms/app/admin/importMap.js
+index 0c3f600..3d25ef5 100644
+--- a/cms/app/admin/importMap.js
++++ b/cms/app/admin/importMap.js
+@@ -1,8 +1,10 @@
++import { TamilProductLabel as TamilProductLabel_821a38c8945b5d909a7f077c824f21d3 } from '../../TamilProductLabel'
+ import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
+ import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24 } from '@payloadcms/storage-s3/client'
+ 
+ /** @type import('payload').ImportMap */
+ export const importMap = {
++  "./TamilProductLabel#TamilProductLabel": TamilProductLabel_821a38c8945b5d909a7f077c824f21d3,
+   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
+   "@payloadcms/storage-s3/client#S3ClientUploadHandler": S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24
+ }
+diff --git a/cms/payload-types.ts b/cms/payload-types.ts
+index be69d13..a1e2ae8 100644
+--- a/cms/payload-types.ts
++++ b/cms/payload-types.ts
+@@ -92,9 +92,11 @@ export interface Config {
+   };
+   fallbackLocale: ('false' | 'none' | 'null') | false | null | ('en' | 'ta' | 'si') | ('en' | 'ta' | 'si')[];
+   globals: {
++    'tamil-dictionary': TamilDictionary;
+     site: Site;
+   };
+   globalsSelect: {
++    'tamil-dictionary': TamilDictionarySelect<false> | TamilDictionarySelect<true>;
+     site: SiteSelect<false> | SiteSelect<true>;
+   };
+   locale: 'en' | 'ta' | 'si';
+@@ -401,6 +403,35 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
+   updatedAt?: T;
+   createdAt?: T;
+ }
++/**
++ * Edit product names and spoken variants. Save and refresh the listing form. Only selected names and extra hints go to Sarvam. Use public vocabulary only.
++ *
++ * This interface was referenced by `Config`'s JSON-Schema
++ * via the `definition` "tamil-dictionary".
++ */
++export interface TamilDictionary {
++  id: string;
++  /**
++   * Separate places, units and other hints with commas. These count towards the 50 hints per recording.
++   */
++  extraTerms?: string | null;
++  products: {
++    name: string;
++    /**
++     * Separate aliases with commas. Leave blank if there are none.
++     */
++    aliases?: string | null;
++    type: 'seafood' | 'agri';
++    /**
++     * Use the English category used in listings, e.g. tuna.
++     */
++    category: string;
++    boost?: boolean | null;
++    id?: string | null;
++  }[];
++  updatedAt?: string | null;
++  createdAt?: string | null;
++}
+ /**
+  * Choose a language to edit copy. Blank fields use the built-in translations. Images apply to every language.
+  *
+@@ -435,6 +466,26 @@ export interface Site {
+   updatedAt?: string | null;
+   createdAt?: string | null;
+ }
++/**
++ * This interface was referenced by `Config`'s JSON-Schema
++ * via the `definition` "tamil-dictionary_select".
++ */
++export interface TamilDictionarySelect<T extends boolean = true> {
++  extraTerms?: T;
++  products?:
++    | T
++    | {
++        name?: T;
++        aliases?: T;
++        type?: T;
++        category?: T;
++        boost?: T;
++        id?: T;
++      };
++  updatedAt?: T;
++  createdAt?: T;
++  globalType?: T;
++}
+ /**
+  * This interface was referenced by `Config`'s JSON-Schema
+  * via the `definition` "site_select".
+diff --git a/cms/payload.config.ts b/cms/payload.config.ts
+index 23cc415..f3c6d3a 100644
+--- a/cms/payload.config.ts
++++ b/cms/payload.config.ts
+@@ -1,3 +1,4 @@
++import {tamilDictionary} from './tamilDictionary'
+ import {s3Storage} from '@payloadcms/storage-s3'
+ import {buildConfig, type Access, type Field} from 'payload'
+ import {mongooseAdapter} from '@payloadcms/db-mongodb'
+@@ -47,7 +48,7 @@ export default buildConfig({
+     {slug:'messages',access:{...locked,create:()=>false},admin:{useAsTitle:'subject',defaultColumns:['subject','email','resolved','createdAt']},
+       fields:[...['subject','email','message'].map((name):Field=>({name,type:'textarea',admin:{readOnly:true}})),{name:'resolved',type:'checkbox'}]}
+   ],
+-  globals:[{slug:'site',label:'Website content',access:{read:()=>true,update:staff},
++  globals:[tamilDictionary(staff),{slug:'site',label:'Website content',access:{read:()=>true,update:staff},
+     admin:{description:'Choose a language to edit copy. Blank fields use the built-in translations. Images apply to every language.'},
+     fields:[{type:'tabs',tabs:[
+       {label:'Home',fields:[copy('headline'),copy('intro'),image('hero'),image('seafoodPhoto'),image('producePhoto'),copy('announcement')]},
+diff --git a/cms/tamil-dictionary.json b/cms/tamil-dictionary.json
+new file mode 100644
+index 0000000..3653967
+--- /dev/null
++++ b/cms/tamil-dictionary.json
+@@ -0,0 +1,768 @@
++{
++  "products": [
++    {
++      "name": "சூரை மீன்",
++      "aliases": "சூரை, சூரைமீன், சூரை மீன்கள்",
++      "category": "tuna",
++      "type": "seafood",
++      "boost": true
++    },
++    {
++      "name": "இறால்",
++      "aliases": "இரால், இறால்கள், இறா, இறால் மீன்",
++      "category": "prawn",
++      "type": "seafood",
++      "boost": true
++    },
++    {
++      "name": "நண்டு",
++      "aliases": "நண்டுகள், கடல் நண்டு",
++      "category": "crab",
++      "type": "seafood",
++      "boost": true
++    },
++    {
++      "name": "கணவாய்",
++      "aliases": "கணவாய் மீன், கணவாய்மீன், கனவாய்",
++      "category": "squid",
++      "type": "seafood",
++      "boost": true
++    },
++    {
++      "name": "சிங்கிறால்",
++      "aliases": "சிங்கி இறால், சிங்கி இரால்",
++      "category": "lobster",
++      "type": "seafood",
++      "boost": true
++    },
++    {
++      "name": "மீன்",
++      "aliases": "மீன்கள், மீனு",
++      "category": "fish",
++      "type": "seafood",
++      "boost": true
++    },
++    {
++      "name": "பாறை மீன்",
++      "aliases": "பாறைமீன், பாறை",
++      "category": "fish",
++      "type": "seafood",
++      "boost": true
++    },
++    {
++      "name": "சூடை மீன்",
++      "aliases": "சூடை, சூடைமீன்",
++      "category": "fish",
++      "type": "seafood",
++      "boost": true
++    },
++    {
++      "name": "மத்தி மீன்",
++      "aliases": "மத்தி, மத்திமீன்",
++      "category": "fish",
++      "type": "seafood",
++      "boost": true
++    },
++    {
++      "name": "நெத்தலி மீன்",
++      "aliases": "நெத்தலி, நெத்தலிமீன், நெத்திலி, நெத்திலி மீன்",
++      "category": "fish",
++      "type": "seafood",
++      "boost": true
++    },
++    {
++      "name": "சீலா மீன்",
++      "aliases": "சீலா, சீலாமீன்",
++      "category": "fish",
++      "type": "seafood",
++      "boost": true
++    },
++    {
++      "name": "சுறா மீன்",
++      "aliases": "சுறா, சுறாமீன்",
++      "category": "fish",
++      "type": "seafood",
++      "boost": true
++    },
++    {
++      "name": "திருக்கை மீன்",
++      "aliases": "திருக்கை, திருக்கைமீன்",
++      "category": "fish",
++      "type": "seafood",
++      "boost": true
++    },
++    {
++      "name": "வாளை மீன்",
++      "aliases": "வாளை, வாளைமீன்",
++      "category": "fish",
++      "type": "seafood",
++      "boost": true
++    },
++    {
++      "name": "கானாங்கெளுத்தி",
++      "aliases": "கானாங்கெளுத்தி மீன், கானாங்கௌத்தி",
++      "category": "fish",
++      "type": "seafood",
++      "boost": true
++    },
++    {
++      "name": "கொடுவா மீன்",
++      "aliases": "கொடுவா, கொடுவாய் மீன், கொடுவாமீன்",
++      "category": "fish",
++      "type": "seafood",
++      "boost": true
++    },
++    {
++      "name": "கெளுத்தி மீன்",
++      "aliases": "கெளுத்தி, கெளுத்திமீன்",
++      "category": "fish",
++      "type": "seafood",
++      "boost": true
++    },
++    {
++      "name": "வாவல் மீன்",
++      "aliases": "வாவல், வாவல்மீன்",
++      "category": "fish",
++      "type": "seafood",
++      "boost": true
++    },
++    {
++      "name": "வஞ்சிரம் மீன்",
++      "aliases": "வஞ்சிரம், வஞ்சிரமீன்",
++      "category": "fish",
++      "type": "seafood",
++      "boost": true
++    },
++    {
++      "name": "கருவாடு",
++      "aliases": "காய்ந்த மீன், காயவைத்த மீன்",
++      "category": "dry-fish",
++      "type": "seafood",
++      "boost": true
++    },
++    {
++      "name": "நெத்தலிக் கருவாடு",
++      "aliases": "நெத்தலி கருவாடு, நெத்திலி கருவாடு",
++      "category": "dry-fish",
++      "type": "seafood",
++      "boost": false
++    },
++    {
++      "name": "சுறாக் கருவாடு",
++      "aliases": "சுறா கருவாடு",
++      "category": "dry-fish",
++      "type": "seafood",
++      "boost": false
++    },
++    {
++      "name": "சூரைக் கருவாடு",
++      "aliases": "சூரை கருவாடு",
++      "category": "dry-fish",
++      "type": "seafood",
++      "boost": false
++    },
++    {
++      "name": "வெள்ளை இறால்",
++      "aliases": "வெள்ளை இரால்",
++      "category": "prawn",
++      "type": "seafood",
++      "boost": false
++    },
++    {
++      "name": "புலி இறால்",
++      "aliases": "புலி இரால், புலியிறால்",
++      "category": "prawn",
++      "type": "seafood",
++      "boost": false
++    },
++    {
++      "name": "கூனி இறால்",
++      "aliases": "கூனி இரால்",
++      "category": "prawn",
++      "type": "seafood",
++      "boost": false
++    },
++    {
++      "name": "நீல நண்டு",
++      "aliases": "நீலநண்டு",
++      "category": "crab",
++      "type": "seafood",
++      "boost": false
++    },
++    {
++      "name": "களப்பு நண்டு",
++      "aliases": "களப்புநண்டு",
++      "category": "crab",
++      "type": "seafood",
++      "boost": false
++    },
++    {
++      "name": "கெண்டை மீன்",
++      "aliases": "கெண்டை, கெண்டைமீன்",
++      "category": "fish",
++      "type": "seafood",
++      "boost": false
++    },
++    {
++      "name": "அயிரை மீன்",
++      "aliases": "அயிரை, அயிரைமீன்",
++      "category": "fish",
++      "type": "seafood",
++      "boost": false
++    },
++    {
++      "name": "விரால் மீன்",
++      "aliases": "விரால், விரால்மீன்",
++      "category": "fish",
++      "type": "seafood",
++      "boost": false
++    },
++    {
++      "name": "திலாப்பியா மீன்",
++      "aliases": "திலாப்பியா, திலாபியா",
++      "category": "fish",
++      "type": "seafood",
++      "boost": false
++    },
++    {
++      "name": "சாளை மீன்",
++      "aliases": "சாளை, சாளைமீன்",
++      "category": "fish",
++      "type": "seafood",
++      "boost": false
++    },
++    {
++      "name": "அயிலை மீன்",
++      "aliases": "அயிலை, அயிலைமீன்",
++      "category": "fish",
++      "type": "seafood",
++      "boost": false
++    },
++    {
++      "name": "நெய் மீன்",
++      "aliases": "நெய்மீன்",
++      "category": "fish",
++      "type": "seafood",
++      "boost": false
++    },
++    {
++      "name": "காரல் மீன்",
++      "aliases": "காரல், காரல்மீன்",
++      "category": "fish",
++      "type": "seafood",
++      "boost": false
++    },
++    {
++      "name": "கிளி மீன்",
++      "aliases": "கிளிமீன்",
++      "category": "fish",
++      "type": "seafood",
++      "boost": false
++    },
++    {
++      "name": "கல் மீன்",
++      "aliases": "கல்மீன்",
++      "category": "fish",
++      "type": "seafood",
++      "boost": false
++    },
++    {
++      "name": "வாழைப்பழம்",
++      "aliases": "வாழை, வாழைப் பழம், வாழைப்பழங்கள்",
++      "category": "banana",
++      "type": "agri",
++      "boost": true
++    },
++    {
++      "name": "வாழைக்காய்",
++      "aliases": "வாழைக் காய், வாழைக்காய்கள்",
++      "category": "banana",
++      "type": "agri",
++      "boost": true
++    },
++    {
++      "name": "தக்காளி",
++      "aliases": "தக்காளிப்பழம், தக்காளிப் பழம், தக்காளி பழம்",
++      "category": "tomato",
++      "type": "agri",
++      "boost": true
++    },
++    {
++      "name": "கத்தரிக்காய்",
++      "aliases": "கத்தரி, கத்தரிக்கா, கத்தரிக்காய்கள்",
++      "category": "brinjal",
++      "type": "agri",
++      "boost": true
++    },
++    {
++      "name": "வெங்காயம்",
++      "aliases": "வெங்காயங்கள்",
++      "category": "onion",
++      "type": "agri",
++      "boost": true
++    },
++    {
++      "name": "சின்ன வெங்காயம்",
++      "aliases": "சின்னவெங்காயம், சிறிய வெங்காயம்",
++      "category": "onion",
++      "type": "agri",
++      "boost": true
++    },
++    {
++      "name": "பெரிய வெங்காயம்",
++      "aliases": "பெரியவெங்காயம், பல்லாரி வெங்காயம்",
++      "category": "onion",
++      "type": "agri",
++      "boost": true
++    },
++    {
++      "name": "மிளகாய்",
++      "aliases": "மிளகா, மிளகாய்கள்",
++      "category": "chilli",
++      "type": "agri",
++      "boost": true
++    },
++    {
++      "name": "பச்சை மிளகாய்",
++      "aliases": "பச்சைமிளகாய், பச்ச மிளகாய்",
++      "category": "chilli",
++      "type": "agri",
++      "boost": true
++    },
++    {
++      "name": "தேங்காய்",
++      "aliases": "தேங்காய்கள், தேங்கா",
++      "category": "coconut",
++      "type": "agri",
++      "boost": true
++    },
++    {
++      "name": "முருங்கைக்காய்",
++      "aliases": "முருங்கை காய், முருங்கக்காய், முருங்கைக்கா",
++      "category": "drumstick",
++      "type": "agri",
++      "boost": true
++    },
++    {
++      "name": "வெண்டைக்காய்",
++      "aliases": "வெண்டி, வெண்டிக்காய், வெண்டைக்கா",
++      "category": "okra",
++      "type": "agri",
++      "boost": true
++    },
++    {
++      "name": "பாகற்காய்",
++      "aliases": "பாவற்காய், பாகக்காய்",
++      "category": "bitter-gourd",
++      "type": "agri",
++      "boost": true
++    },
++    {
++      "name": "பூசணி",
++      "aliases": "பூசணிக்காய், பூசணிக்கா",
++      "category": "pumpkin",
++      "type": "agri",
++      "boost": true
++    },
++    {
++      "name": "போஞ்சி",
++      "aliases": "போன்சி, பீன்ஸ்",
++      "category": "beans",
++      "type": "agri",
++      "boost": true
++    },
++    {
++      "name": "பயறு",
++      "aliases": "பயற்றங்காய், பயத்தங்காய்",
++      "category": "beans",
++      "type": "agri",
++      "boost": true
++    },
++    {
++      "name": "மாம்பழம்",
++      "aliases": "மாம்பழங்கள், மாம் பழம்",
++      "category": "mango",
++      "type": "agri",
++      "boost": true
++    },
++    {
++      "name": "மாங்காய்",
++      "aliases": "மாங்காய்கள், மாங்கா",
++      "category": "mango",
++      "type": "agri",
++      "boost": true
++    },
++    {
++      "name": "நெல்",
++      "aliases": "நெல்லு",
++      "category": "rice",
++      "type": "agri",
++      "boost": true
++    },
++    {
++      "name": "அரிசி",
++      "aliases": "",
++      "category": "rice",
++      "type": "agri",
++      "boost": true
++    },
++    {
++      "name": "நிலக்கடலை",
++      "aliases": "வேர்க்கடலை, கச்சான்",
++      "category": "groundnut",
++      "type": "agri",
++      "boost": true
++    },
++    {
++      "name": "உருளைக்கிழங்கு",
++      "aliases": "உருளைக் கிழங்கு, உருளைக்கிழங்குகள்",
++      "category": "potato",
++      "type": "agri",
++      "boost": true
++    },
++    {
++      "name": "மரவள்ளிக்கிழங்கு",
++      "aliases": "மரவள்ளி, மரவள்ளிக் கிழங்கு, மரவள்ளி கிழங்கு",
++      "category": "cassava",
++      "type": "agri",
++      "boost": true
++    },
++    {
++      "name": "பப்பாளி",
++      "aliases": "பப்பாசி, பப்பாசிப்பழம், பப்பாளிப்பழம்",
++      "category": "papaya",
++      "type": "agri",
++      "boost": true
++    },
++    {
++      "name": "செத்தல் மிளகாய்",
++      "aliases": "செத்தல், காய்ந்த மிளகாய், உலர்ந்த மிளகாய்",
++      "category": "chilli",
++      "type": "agri",
++      "boost": false
++    },
++    {
++      "name": "கறி மிளகாய்",
++      "aliases": "கறிமிளகாய்",
++      "category": "chilli",
++      "type": "agri",
++      "boost": false
++    },
++    {
++      "name": "குடை மிளகாய்",
++      "aliases": "குடைமிளகாய்",
++      "category": "capsicum",
++      "type": "agri",
++      "boost": false
++    },
++    {
++      "name": "வெள்ளரிக்காய்",
++      "aliases": "வெள்ளரிக்கா",
++      "category": "cucumber",
++      "type": "agri",
++      "boost": false
++    },
++    {
++      "name": "புடலங்காய்",
++      "aliases": "புடோலங்காய், புடலை",
++      "category": "snake-gourd",
++      "type": "agri",
++      "boost": false
++    },
++    {
++      "name": "பீர்க்கங்காய்",
++      "aliases": "பீர்க்கு, பீர்க்காய்",
++      "category": "ridge-gourd",
++      "type": "agri",
++      "boost": false
++    },
++    {
++      "name": "சுரைக்காய்",
++      "aliases": "சுரக்காய், சுரைக்கா",
++      "category": "bottle-gourd",
++      "type": "agri",
++      "boost": false
++    },
++    {
++      "name": "வெள்ளைப் பூசணி",
++      "aliases": "வெள்ளை பூசணி, வெண்பூசணி",
++      "category": "ash-gourd",
++      "type": "agri",
++      "boost": false
++    },
++    {
++      "name": "கோவா",
++      "aliases": "முட்டைக்கோஸ், முட்டைக்கோசு, கோவாக் காய்",
++      "category": "cabbage",
++      "type": "agri",
++      "boost": false
++    },
++    {
++      "name": "காலிஃபிளவர்",
++      "aliases": "காலிபிளவர்",
++      "category": "cauliflower",
++      "type": "agri",
++      "boost": false
++    },
++    {
++      "name": "கரட்",
++      "aliases": "காரட், கேரட்",
++      "category": "carrot",
++      "type": "agri",
++      "boost": false
++    },
++    {
++      "name": "பீட்ரூட்",
++      "aliases": "பீற்றூட், பீட்ரூட் கிழங்கு",
++      "category": "beetroot",
++      "type": "agri",
++      "boost": false
++    },
++    {
++      "name": "முள்ளங்கி",
++      "aliases": "முள்ளங்கிக் கிழங்கு",
++      "category": "radish",
++      "type": "agri",
++      "boost": false
++    },
++    {
++      "name": "சர்க்கரைவள்ளிக்கிழங்கு",
++      "aliases": "வத்தாளங்கிழங்கு, சீனிக்கிழங்கு, வற்றாளைக் கிழங்கு",
++      "category": "sweet-potato",
++      "type": "agri",
++      "boost": false
++    },
++    {
++      "name": "கருணைக்கிழங்கு",
++      "aliases": "கருணை கிழங்கு",
++      "category": "yam",
++      "type": "agri",
++      "boost": false
++    },
++    {
++      "name": "சேப்பங்கிழங்கு",
++      "aliases": "சேம்பு, சேம்புக் கிழங்கு",
++      "category": "taro",
++      "type": "agri",
++      "boost": false
++    },
++    {
++      "name": "இஞ்சி",
++      "aliases": "இஞ்சிக் கிழங்கு",
++      "category": "ginger",
++      "type": "agri",
++      "boost": false
++    },
++    {
++      "name": "மஞ்சள் கிழங்கு",
++      "aliases": "மஞ்சள்கிழங்கு",
++      "category": "turmeric",
++      "type": "agri",
++      "boost": false
++    },
++    {
++      "name": "வெள்ளைப்பூண்டு",
++      "aliases": "வெள்ளை பூண்டு, பூண்டு",
++      "category": "garlic",
++      "type": "agri",
++      "boost": false
++    },
++    {
++      "name": "கறிவேப்பிலை",
++      "aliases": "கருவேப்பிலை, கறிவேப்பிலைகள்",
++      "category": "curry-leaves",
++      "type": "agri",
++      "boost": false
++    },
++    {
++      "name": "முருங்கைக்கீரை",
++      "aliases": "முருங்கை இலை, முருங்கை இலைகள்",
++      "category": "greens",
++      "type": "agri",
++      "boost": false
++    },
++    {
++      "name": "கீரை",
++      "aliases": "கீரைக் கட்டு",
++      "category": "greens",
++      "type": "agri",
++      "boost": false
++    },
++    {
++      "name": "வல்லாரை",
++      "aliases": "வல்லாரைக் கீரை, வல்லாரை கீரை",
++      "category": "greens",
++      "type": "agri",
++      "boost": false
++    },
++    {
++      "name": "பசலைக்கீரை",
++      "aliases": "பசலை, பசளி",
++      "category": "greens",
++      "type": "agri",
++      "boost": false
++    },
++    {
++      "name": "அகத்திக்கீரை",
++      "aliases": "அகத்தி இலை",
++      "category": "greens",
++      "type": "agri",
++      "boost": false
++    },
++    {
++      "name": "கொத்தமல்லி இலை",
++      "aliases": "மல்லி இலை",
++      "category": "coriander",
++      "type": "agri",
++      "boost": false
++    },
++    {
++      "name": "புதினா",
++      "aliases": "புதினா இலை",
++      "category": "mint",
++      "type": "agri",
++      "boost": false
++    },
++    {
++      "name": "தேசிக்காய்",
++      "aliases": "தேசி, எலுமிச்சை, எலுமிச்சம்பழம்",
++      "category": "lime",
++      "type": "agri",
++      "boost": false
++    },
++    {
++      "name": "அன்னாசிப்பழம்",
++      "aliases": "அன்னாசி, அன்னாசி பழம்",
++      "category": "pineapple",
++      "type": "agri",
++      "boost": false
++    },
++    {
++      "name": "கொய்யாப்பழம்",
++      "aliases": "கொய்யா, கொய்யா பழம்",
++      "category": "guava",
++      "type": "agri",
++      "boost": false
++    },
++    {
++      "name": "தர்பூசணி",
++      "aliases": "தர்பூசணிப் பழம், தர்பூசணி பழம்",
++      "category": "watermelon",
++      "type": "agri",
++      "boost": false
++    },
++    {
++      "name": "பலாப்பழம்",
++      "aliases": "பலா, பலாப் பழம்",
++      "category": "jackfruit",
++      "type": "agri",
++      "boost": false
++    },
++    {
++      "name": "பலாக்காய்",
++      "aliases": "பலாக் காய்",
++      "category": "jackfruit",
++      "type": "agri",
++      "boost": false
++    },
++    {
++      "name": "பனம்பழம்",
++      "aliases": "பனம்பழங்கள், பனம் பழம்",
++      "category": "palmyra",
++      "type": "agri",
++      "boost": false
++    },
++    {
++      "name": "நுங்கு",
++      "aliases": "பனை நுங்கு, பனநுங்கு",
++      "category": "palmyra",
++      "type": "agri",
++      "boost": false
++    },
++    {
++      "name": "பனங்கிழங்கு",
++      "aliases": "பனங் கிழங்கு",
++      "category": "palmyra",
++      "type": "agri",
++      "boost": false
++    },
++    {
++      "name": "இளநீர்",
++      "aliases": "இளநீர்க் காய்",
++      "category": "coconut",
++      "type": "agri",
++      "boost": false
++    },
++    {
++      "name": "செவ்விளநீர்",
++      "aliases": "செவ்விளநீர்க் காய்",
++      "category": "coconut",
++      "type": "agri",
++      "boost": false
++    },
++    {
++      "name": "எள்ளு",
++      "aliases": "எள்",
++      "category": "sesame",
++      "type": "agri",
++      "boost": false
++    },
++    {
++      "name": "சோளம்",
++      "aliases": "சோளக் கதிர், சோளக்கதிர்",
++      "category": "maize",
++      "type": "agri",
++      "boost": false
++    },
++    {
++      "name": "குரக்கன்",
++      "aliases": "கேழ்வரகு, ராகி",
++      "category": "finger-millet",
++      "type": "agri",
++      "boost": false
++    },
++    {
++      "name": "உளுந்து",
++      "aliases": "உழுந்து",
++      "category": "black-gram",
++      "type": "agri",
++      "boost": false
++    },
++    {
++      "name": "பச்சைப்பயறு",
++      "aliases": "பச்சைப் பயறு, பாசிப்பயறு",
++      "category": "green-gram",
++      "type": "agri",
++      "boost": false
++    },
++    {
++      "name": "கௌபி",
++      "aliases": "கெளப்பி, கவ்பி",
++      "category": "cowpea",
++      "type": "agri",
++      "boost": false
++    },
++    {
++      "name": "பச்சரிசி",
++      "aliases": "பச்சை அரிசி",
++      "category": "rice",
++      "type": "agri",
++      "boost": false
++    },
++    {
++      "name": "சிவப்பு அரிசி",
++      "aliases": "சிவப்பரிசி",
++      "category": "rice",
++      "type": "agri",
++      "boost": false
++    },
++    {
++      "name": "சம்பா அரிசி",
++      "aliases": "சம்பா",
++      "category": "rice",
++      "type": "agri",
++      "boost": false
++    }
++  ],
++  "extraTerms": "கிலோ, ரூபாய், முல்லைத்தீவு, புதுக்குடியிருப்பு"
++}
+\ No newline at end of file
+diff --git a/cms/tamilDictionary.ts b/cms/tamilDictionary.ts
+new file mode 100644
+index 0000000..33a3f6e
+--- /dev/null
++++ b/cms/tamilDictionary.ts
+@@ -0,0 +1,46 @@
++import type { Access, GlobalConfig } from 'payload'
++import defaults from './tamil-dictionary.json'
++
++type Entry={name?:string; aliases?:string; boost?:boolean}
++const terms=(s?:string)=>(s||'').split(/[,\n]/).map(x=>x.normalize().trim().replace(/\s+/g,' ')).filter(Boolean)
++export function tamilDictionary(staff:Access):GlobalConfig{
++  return {
++    slug:'tamil-dictionary',label:'Tamil dictionary',
++    access:{read:staff,update:staff},
++    admin:{description:'Edit product names and spoken variants. Save and refresh the listing form. Only selected names and extra hints go to Sarvam. Use public vocabulary only.'},
++    fields:[
++      {name:'extraTerms',type:'textarea',label:'Extra Sarvam hints',defaultValue:defaults.extraTerms,
++        admin:{description:'Separate places, units and other hints with commas. These count towards the 50 hints per recording.'}},
++      {name:'products',type:'array',required:true,minRows:1,
++        labels:{singular:'Product',plural:'Products'},
++        defaultValue:()=>structuredClone(defaults.products),
++        admin:{initCollapsed:true,components:{RowLabel:'./TamilProductLabel#TamilProductLabel'}},
++        validate:(rows,{data})=>{
++          if(!Array.isArray(rows)||!rows.length)return 'Keep at least one product.'
++          const hints=new Set(terms((data as {extraTerms?:string})?.extraTerms))
++          const seen=new Map<string,number>()
++          for(const [i,row] of (rows as Entry[]).entries()){
++            const name=terms(row.name)[0]
++            if(!name || /[,\n]/.test(row.name||'') || !/[\u0b80-\u0bff]/u.test(name))return 'Enter one Tamil name in row '+(i+1)
++            if(row.boost)hints.add(name)
++            for(const term of [name,...terms(row.aliases)]){
++              if(!/^[\p{L}\p{M} ]+$/u.test(term))return 'Use letters and spaces for product names and aliases in row '+(i+1)
++              const key=term.toLowerCase()
++              if(seen.has(key))return 'Duplicate “'+term+'” in rows '+seen.get(key)+' and '+(i+1)
++              seen.set(key,i+1)
++            }
++          }
++          if(hints.size>50)return 'You selected '+hints.size+' Sarvam hints. Uncheck some names or remove extra hints to keep 50 or fewer.'
++          if([...hints].some(x=>x.length>64))return 'Keep each Sarvam hint within 64 characters.'
++          return true
++        },
++        fields:[
++          {name:'name',type:'text',label:'Tamil product name',required:true,maxLength:64},
++          {name:'aliases',type:'textarea',label:'Other spoken names or spellings',admin:{description:'Separate aliases with commas. Leave blank if there are none.'}},
++          {name:'type',type:'select',label:'Department',required:true,options:[{label:'Seafood',value:'seafood'},{label:'Agriculture',value:'agri'}]},
++          {name:'category',type:'text',required:true,maxLength:60,admin:{description:'Use the English category used in listings, e.g. tuna.'}},
++          {name:'boost',type:'checkbox',label:'Send this name to Sarvam as a speech hint',defaultValue:false}
++        ]}
++    ]
++  }
++}
+diff --git a/server/src/index.js b/server/src/index.js
+index 1b1bb3a..dfdc8f1 100644
+--- a/server/src/index.js
++++ b/server/src/index.js
+@@ -1,4 +1,6 @@
+ import 'dotenv/config';
++import {productDictionary} from './services/dictionary.js'
++import {requireAuth,requireRole} from './middleware/auth.js'
+ import voice from './routes/voice.js'
+ import {getPhoto} from './middleware/upload.js'
+ import contact from './routes/contact.js';
+@@ -30,6 +32,7 @@ app.get('/api/health', (_req, res) => res.json({ ok: true }));
+ app.use('/api', rateLimit({ max: 300 }));                                   // general API limit
+ app.use('/api/auth', rateLimit({ max: 20, message: 'Too many login attempts, try again later' })); // brute-force guard
+ app.use('/api/translate', rateLimit({ windowMs: 60 * 60 * 1000, max: 60 })); // limits translation requests
++app.get('/api/tamil-products',requireAuth,requireRole('producer'),productDictionary);
+ app.use('/api/voice', voice);
+ app.use('/api/auth', authRoutes);
+ app.use('/api/listings', listingRoutes);
+diff --git a/server/src/services/dictionary.js b/server/src/services/dictionary.js
+new file mode 100644
+index 0000000..46ddd24
+--- /dev/null
++++ b/server/src/services/dictionary.js
+@@ -0,0 +1,24 @@
++import mongoose from 'mongoose'
++import defaults from '../../../cms/tamil-dictionary.json' with {type:'json'}
++
++// Both services use the same Mongo database. Payload stores non-localised globals here.
++export async function readDictionary(){
++  if(mongoose.connection.readyState!==1)return defaults
++  const saved=await mongoose.connection.collection('globals').findOne(
++    {globalType:'tamil-dictionary'},{projection:{products:1,extraTerms:1,_id:0}}
++  )
++  return saved?.products?.length?saved:defaults
++}
++
++export function speechHints({products,extraTerms}){
++  const names=products.filter(row=>row.boost).map(row=>row.name)
++  const all=[...names,...(extraTerms||'').split(/[,\n]/)]
++  return [...new Set(all.map(term=>term.normalize().trim().replace(/\s+/g,' ')).filter(term=>term&&term.length<=64))].slice(0,50)
++}
++
++export async function productDictionary(_req,res,next){
++  try{
++    const {products}=await readDictionary()
++    res.set('Cache-Control','no-store').json(products.map(({name,aliases,type,category})=>({name,aliases,type,category})))
++  }catch(error){next(error)}
++}
+diff --git a/server/src/services/voice.js b/server/src/services/voice.js
+index 52ff52b..66e7369 100644
+--- a/server/src/services/voice.js
++++ b/server/src/services/voice.js
+@@ -1,3 +1,4 @@
++import {readDictionary,speechHints} from './dictionary.js'
+ // The browser posts mono 16-bit little-endian PCM at 16 kHz, never a user file or URL.
+ export function wav(pcm) {
+   if(!Buffer.isBuffer(pcm) || pcm.length<10000 || pcm.length>640000 || pcm.length%2)
+@@ -10,22 +11,14 @@ export function wav(pcm) {
+   return Buffer.concat([h,pcm])
+ }
+ 
+-// Product and place names help Sarvam recognise local vocabulary.
+-// Keep this list short. The provider accepts at most 50 terms per request.
+-const keyterms=[
+-  'இறால்','நண்டு','கணவாய்','சூரை','மத்தி','சிங்கிறால்','மீன்',
+-  'வாழைப்பழம்','கத்தரிக்காய்','தக்காளி','தேங்காய்','வெங்காயம்',
+-  'மிளகாய்','பயறு','போஞ்சி','முருங்கைக்காய்','மாங்காய்','நெல்',
+-  'கிலோ','ரூபாய்','முல்லைத்தீவு','புதுக்குடியிருப்பு'
+-]
+-
+ export async function recognise(audio,apiKey,send=fetch){
+   const form=new FormData()
+   form.append('file',new Blob([audio],{type:'audio/wav'}),'listing.wav')
+   form.append('model','saaras:v4')
+   form.append('mode','transcribe')
+   form.append('language_code','ta-IN')
+-  form.append('keyterms',JSON.stringify(keyterms))
++  const keyterms=speechHints(await readDictionary())
++  if(keyterms.length)form.append('keyterms',JSON.stringify(keyterms))
+   const response=await send('https://api.sarvam.ai/speech-to-text',{
+     method:'POST',headers:{'api-subscription-key':apiKey},body:form,
+     redirect:'error',signal:AbortSignal.timeout(55000)
+diff --git a/server/tests/dictionary.test.js b/server/tests/dictionary.test.js
+new file mode 100644
+index 0000000..24153ab
+--- /dev/null
++++ b/server/tests/dictionary.test.js
+@@ -0,0 +1,12 @@
++import {test} from 'node:test'
++import assert from 'node:assert/strict'
++import defaults from '../../cms/tamil-dictionary.json' with {type:'json'}
++import {speechHints} from '../src/services/dictionary.js'
++test('Sarvam gets selected Tamil names and distinct, bounded hints',()=>{
++  const hints=speechHints(defaults)
++  assert.ok(hints.includes('சூரை மீன்') && hints.includes('முல்லைத்தீவு'))
++  assert.ok(hints.length<=50)
++  const products=[{name:'மீன்',boost:true},{name:'தேங்காய்',boost:false}]
++  assert.deepEqual(speechHints({products,extraTerms:'மீன்,  கிலோ\nகிலோ'}),['மீன்','கிலோ'])
++  assert.equal(speechHints({products,extraTerms:Array.from({length:80},(_,i)=>String(i)).join(',')}).length,50)
++})

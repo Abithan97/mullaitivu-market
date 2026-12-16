@@ -1,0 +1,33 @@
+// Each row is ordered English, Tamil, Sinhala.
+const rows={
+ home:['Home','முகப்பு','මුල් පිටුව'],market:['Market','சந்தை','වෙළඳපොළ'],about:['About us','எங்களைப் பற்றி','අප ගැන'],
+ guide:['How it works','செயல்முறை','ක්‍රියා කරන ආකාරය'],contact:['Contact','தொடர்பு','සම්බන්ධ වන්න'],
+ browse:['Explore the market','சந்தையைப் பாருங்கள்','වෙළඳපොළ බලන්න'],sell:['Start selling','விற்கத் தொடங்குங்கள்','විකිණීම අරඹන්න'],
+ place:['Mullaitivu · Sri Lanka','முல்லைத்தீவு · இலங்கை','මුලතිව් · ශ්‍රී ලංකාව'],
+ headline:['From the coast and fields of Mullaitivu','முல்லைத்தீவின் கடலிலிருந்தும் வயல்களிலிருந்தும்','මුලතිව් වෙරළෙන් සහ ගොවිබිම්වලින්'],
+ intro:['Source seafood and produce directly from local fishers and farmers for your shop, hotel or restaurant.','உங்கள் கடை, விடுதி அல்லது உணவகத்திற்குத் தேவையான கடலுணவையும் விளைபொருட்களையும் உள்ளூர் மீனவர்களிடமும் விவசாயிகளிடமும் நேரடியாக வாங்குங்கள்.','ඔබේ වෙළඳසැලට හෝ අවන්හලට අවශ්‍ය මුහුදු ආහාර සහ අස්වැන්න ධීවරයන්ගෙන් හා ගොවීන්ගෙන් සෘජුවම ලබාගන්න.'],
+ categories:['Shop by category','வகை வாரியாகப் பார்க்க','වර්ග අනුව බලන්න'],
+ latest:['Market highlights','புதிய பட்டியல்கள்','නව දැන්වීම්'],
+ aboutTitle:['A shorter route from producer to buyer','உற்பத்தியாளரையும் வாங்குபவரையும் இணைக்கிறோம்','නිෂ්පාදකයා සහ ගැනුම්කරු අතර සෘජු සබඳතාවක්'],
+ story:['A fisher can land a catch before a restaurant has placed its morning order. A farmer may have ripe bananas ready today. Mullaitivu Market gives both a place to show what they have, where it is and how much is available.','உணவகம் காலை ஆர்டர் செய்வதற்கு முன்பே மீனவர் கரை திரும்பலாம். விவசாயியிடம் இன்றே விற்கத் தயாரான வாழைப்பழங்கள் இருக்கலாம். பொருள், இடம், அளவு ஆகியவற்றை இங்கு தெரிவிக்கலாம்.','උදෑසන ඇණවුම් ලැබීමට පෙර ධීවරයා ගොඩබිමට එයි. ගොවියා ළඟ අද විකිණිය යුතු කෙසෙල් තිබිය හැකියි. භාණ්ඩ, ස්ථානය සහ ප්‍රමාණය මෙහි පළ කළ හැකියි.'],
+ mission:['Our aim is to help Northern Sri Lankan producers reach business buyers across the island. Producers set their own prices. Buyers can compare available quantities and ask about collection before committing.','வட இலங்கை உற்பத்தியாளர்களை நாடு முழுவதும் உள்ள வணிகர்களுடன் இணைப்பதே எங்கள் நோக்கம். விலையை உற்பத்தியாளரே நிர்ணயிக்கிறார். வாங்குபவர்கள் அளவை ஒப்பிட்டு பொருளைப் பெறுவது பற்றிக் கேட்கலாம்.','උතුරේ නිෂ්පාදකයන් සහ දිවයින පුරා ව්‍යාපාර සම්බන්ධ කිරීම අපේ අරමුණයි. නිෂ්පාදකයා මිල තීරණය කරයි. ගැනුම්කරුට ප්‍රමාණ සසඳා භාණ්ඩ ලබාගැනීම ගැන විමසිය හැකියි.'],
+ list:['List the catch or harvest','பொருளைப் பதிவிடுங்கள்','භාණ්ඩ පළ කරන්න'],
+ request:['Request a quantity','அளவைக் கோருங்கள்','ප්‍රමාණයක් ඉල්ලන්න'],
+ agree:['Agree the details','விவரங்களை உறுதிசெய்யுங்கள்','විස්තර තහවුරු කරන්න'],
+ stepOne:['Register as a producer. Set your location in your profile. Add a photo, quantity, unit and optional asking price.','உற்பத்தியாளராகப் பதிவு செய்யுங்கள். முகவரியில் இடத்தையும் பட்டியலில் படம், அளவு, அலகு மற்றும் விருப்பமிருந்தால் விலையையும் சேருங்கள்.','නිෂ්පාදකයෙකු ලෙස ලියාපදිංචි වී ස්ථානය, ඡායාරූපයක්, ප්‍රමාණය, ඒකකය සහ අවශ්‍ය නම් මිල එක් කරන්න.'],
+ stepTwo:['Log in as a buyer, filter by town or category and send the producer a request with your preferred collection date.','வாங்குபவராக உள்நுழைந்து ஊர் அல்லது வகை வழியாகத் தேடி பொருளைப் பெற விரும்பும் தேதியுடன் கோரிக்கை அனுப்புங்கள்.','ගැනුම්කරුවෙකු ලෙස පිවිස නගරය හෝ වර්ගය අනුව සොයා අවශ්‍ය දිනය සමඟ ඉල්ලීම යවන්න.'],
+ stepThree:['Check your dashboard for a response. Confirm quality, final price, transport and payment directly with the other party.','பதிலை உங்கள் கணக்கில் பாருங்கள். தரம், விலை, போக்குவரத்து மற்றும் பணம் செலுத்தும் முறையை நேரடியாக உறுதிசெய்யுங்கள்.','ඔබේ ගිණුමේ පිළිතුර බලන්න. ගුණාත්මකභාවය, මිල, ප්‍රවාහනය හා ගෙවීම සෘජුව එකඟ වන්න.'],
+ languages:['One listing, three languages','ஒரு பட்டியல், மூன்று மொழிகள்','එක් දැන්වීමක්, භාෂා තුනක්'],
+ translationInfo:['Write in Tamil and request English and Sinhala drafts. Only the description goes to MyMemory. Keep private details out, check names and units, then edit the text before publishing.','தமிழில் எழுதி ஆங்கிலம் மற்றும் சிங்கள மொழிபெயர்ப்புகளைப் பெறுங்கள். விளக்கம் மட்டும் MyMemory சேவைக்கு அனுப்பப்படும். தனிப்பட்ட தகவல்களைத் தவிர்த்து பெயர்களையும் அலகுகளையும் சரிபார்க்கவும்.','දෙමළෙන් ලියා ඉංග්‍රීසි සහ සිංහල පරිවර්තන ලබාගන්න. MyMemory වෙත යවන්නේ විස්තරය පමණි. පෞද්ගලික තොරතුරු ඉවත් කර නම් සහ ඒකක පරීක්ෂා කරන්න.'],
+ faq:['Common questions','பொதுவான கேள்விகள்','නිතර අසන ප්‍රශ්න'],
+ q1:['Can I pay on this site?','இங்கே பணம் செலுத்தலாமா?','මෙහි ගෙවිය හැකිද?'],
+ a1:['No. A request starts a conversation. Arrange payment and delivery directly.','இல்லை. பணம் மற்றும் விநியோகம் பற்றி நேரடியாகப் பேசுங்கள்.','බැහැ. ගෙවීම සහ බෙදාහැරීම සෘජුව එකඟ වන්න.'],
+ q2:['Who checks quality?','தரத்தைச் சரிபார்ப்பது யார்?','ගුණාත්මකභාවය පරීක්ෂා කරන්නේ කවුද?'],
+ a2:['Sellers rate their own goods. Ask for a current photo and inspect the goods before payment.','தரத்தை விற்பனையாளரே குறிப்பிடுகிறார். பணம் செலுத்துமுன் தற்போதைய படத்தைக் கேட்டு பொருளைப் பாருங்கள்.','විකුණුම්කරු තම භාණ්ඩ ඇගයීමට ලක් කරයි. නව ඡායාරූපයක් ඉල්ලා ගෙවීමට පෙර පරීක්ෂා කරන්න.'],
+ q3:['Who sees my contact details?','என் தொடர்பு விவரங்களை யார் பார்ப்பார்கள்?','මගේ සම්බන්ධතා විස්තර දකින්නේ කවුද?'],
+ a3:['An order request shares contact details with the other party. Support messages go to site administrators.','கோரிக்கை அனுப்பும்போது தொடர்பு விவரங்கள் இரு தரப்பினருக்கும் பகிரப்படும். உதவிச் செய்திகள் நிர்வாகிகளுக்கு அனுப்பப்படும்.','ඉල්ලීමක් යැවූ විට දෙපාර්ශ්වයට සම්බන්ධතා විස්තර ලැබේ. සහාය පණිවිඩ පරිපාලකයන්ට යැවේ.'],
+ support:['Contact the market team','சந்தைக் குழுவைத் தொடர்புகொள்ளுங்கள்','වෙළඳපොළ කණ්ඩායම අමතන්න'],
+ email:['Email','மின்னஞ்சல்','විද්‍යුත් තැපෑල'], subject:['Subject','விடயம்','විෂය'],message:['Message','செய்தி','පණිවිඩය'],send:['Send message','செய்தி அனுப்பு','පණිවිඩය යවන්න'],
+ sent:['Your message has been received.','உங்கள் செய்தி கிடைத்தது.','ඔබේ පණිවිඩය ලැබුණා.']
+}
+export function publicLabel(lang,key){return rows[key]?.[{en:0,ta:1,si:2}[lang]??0]}
