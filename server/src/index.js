@@ -15,6 +15,7 @@ import { rateLimit } from './middleware/rateLimit.js';
 import { securityHeaders } from './middleware/securityHeaders.js';
 import authRoutes from './routes/auth.js';
 import listingRoutes from './routes/listings.js';
+import orders from './routes/orders.js';
 import inquiryRoutes from './routes/inquiries.js';
 import toolRoutes from './routes/tools.js';
 
@@ -37,6 +38,7 @@ app.use('/api/voice', voice);
 app.use('/api/auth', authRoutes);
 app.use('/api/listings', listingRoutes);
 app.use('/api/inquiries', inquiryRoutes);
+app.use('/api/orders',orders);
 app.use('/api', toolRoutes);
 app.use('/api/contact',contact);
 if(process.env.NODE_ENV==='production'){

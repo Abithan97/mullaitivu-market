@@ -31,12 +31,12 @@ export const notifyNewInquiry = ({ producer, buyer, listing, quantityWanted, mes
   sendEmail({
     to: producer.email,
     subject: `New order request: ${listing.title}`,
-    text: `${buyer.name} (${buyer.location}) wants ${quantityWanted ? quantityWanted + ' ' + listing.unit : 'this item'}.\n\n"${message}"\n\nContact: ${buyer.phone} / ${buyer.email}\nLog in to accept or decline.`,
+    text: `${buyer.name} (${buyer.location}) wants ${quantityWanted ? quantityWanted + ' ' + listing.unit : 'this item'}.\n\n"${message}"\n\nUse the marketplace to respond.\nLog in to accept or decline.`,
   });
 
 export const notifyInquiryStatus = ({ buyer, producer, listing, status, producerNote }) =>
   sendEmail({
     to: buyer.email,
     subject: `Your request was ${status}: ${listing.title}`,
-    text: `${producer.name} ${status} your request for "${listing.title}".${producerNote ? `\n\nNote: ${producerNote}` : ''}\nProducer phone: ${producer.phone}`,
+    text: `${producer.name} ${status} your request for "${listing.title}".${producerNote ? `\n\nNote: ${producerNote}` : ''}\nCheck your marketplace account.`,
   });

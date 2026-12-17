@@ -1,51 +1,68 @@
 import {useState} from 'react'
-import {useNavigate} from 'react-router-dom'
+import {Link,useNavigate} from 'react-router-dom'
 import {useLang} from '../context/LangContext.jsx'
 import {useAuth} from '../context/AuthContext.jsx'
 import {api} from '../api.js'
 
-const errors = {
-  'Wrong email or password':'wrong','Email already registered':'duplicate',
-  'All fields are required':'required','Password needs 6+ characters':'short',
-  'Too many login attempts, try again later':'wait'
-}
-export default function Account({register=false}){
+export default function Account({register=false,reset=false}){
   const {t}=useLang()
-  const {login}=useAuth()
+  const {login,logout}=useAuth()
   const nav=useNavigate()
+  const [email,setEmail]=useState('')
   const [error,setError]=useState('')
+  const [challenge,setChallenge]=useState('')
+  const [done,setDone]=useState(false)
   const [busy,setBusy]=useState(false)
-  const action=register?'register':'login'
+  const action=reset?'reset':register?'register':'login'
   async function submit(e){
     e.preventDefault()
     if(busy)return
-    const form=e.currentTarget
-    const body=Object.fromEntries(new FormData(form))
-    if(Object.values(body).some(v=>!v.trim()))return setError('required')
-    if(!form.elements.email.validity.valid)return setError('invalidEmail')
-    if(register && body.password.length<6)return setError('short')
-    setBusy(true)
+    const fields=Object.fromEntries(new FormData(e.currentTarget))
+    if(fields.confirm && fields.password!==fields.confirm)return setError('mismatch')
+    delete fields.confirm
+    setBusy(true);setError('')
     try{
-      login(await api('/auth/'+action,{method:'POST',body}))
-      nav('/')
-    }catch(err){setError(errors[err.message]||'failed')}
+      if(!email){
+        const response=await api('/auth/'+action,{method:'POST',body:fields})
+        setChallenge(response.challenge)
+        setEmail(fields.email.trim())
+      }else{
+        const result=await api('/auth/verify',{method:'POST',body:{...fields,email,purpose:action,challenge}})
+        if(reset){logout();setDone(true)}
+        else{login(result);nav(result.user.role==='buyer'?'/market':'/dashboard',{replace:true})}
+      }
+    }catch(err){setError(err.message.startsWith('Too many')?'wait':err.message)}
     finally{setBusy(false)}
   }
+  if(done)return <div className="panel"><h2>{t('resetDone')}</h2><Link to="/login">{t('login')}</Link></div>
   return <div className={'panel account '+action}>
     <img src={register?'/images/vendor.webp':'/images/coast.webp'} alt=""/>
-    <form onSubmit={submit} noValidate onInput={()=>setError('')}>
-      <h2>{t(register?'create':'login')}</h2>
-      {register && <>
-        <label>{t('role')}<select name="role"><option value="producer">{t('sellerRole')}</option><option value="buyer">{t('buyerRole')}</option></select></label>
-        <label>{t('name')}<input name="name" autoComplete="name" required/></label>
-        <label>{t('phone')}<input type="tel" name="phone" autoComplete="tel" required/></label>
-        <label>{t('town')}<input name="location" autoComplete="address-level2" required/></label>
+    <form key={email||action} onSubmit={submit} onInput={()=>setError('')}>
+      <h2>{t(email?'verifyEmail':reset?'resetTitle':register?'create':'login')}</h2>
+      {email ? <>
+        <p>{t(reset?'resetHint':'codeHint')} <bdi>{email}</bdi></p>
+        <label>{t('otp')}<input className="code-input" name="code" autoComplete="one-time-code" inputMode="numeric" required pattern="[0-9]{6}" maxLength={6}/></label>
+        <p className="meta">{t('expires')}</p>
+        {reset && <>
+          <label>{t('newPassword')}<input name="password" type="password" autoComplete="new-password" minLength={8} required/></label>
+          <label>{t('repeatPassword')}<input name="confirm" type="password" autoComplete="new-password" required/></label>
+        </>}
+      </> : <>
+        {register && <>
+          <label>{t('role')}<select name="role" required><option value="producer">{t('sellerRole')}</option><option value="buyer">{t('buyerRole')}</option></select></label>
+          <label>{t('name')}<input name="name" autoComplete="name" required/></label>
+          <label>{t('phone')}<input type="tel" name="phone" autoComplete="tel" required/></label>
+          <label>{t('town')}<input name="location" autoComplete="address-level2" required/></label>
+        </>}
+        <label>{t('email')}<input type="email" name="email" autoComplete="email" required/></label>
+        {!reset && <label>{t(register?'newPassword':'pass')}<input type="password" name="password" autoComplete={register?'new-password':'current-password'} minLength={register?8:1} required/></label>}
+        {register && <p className="meta">{t('privatePhone')} <Link to="/terms">{t('terms')}</Link></p>}
       </>}
-      <label>{t('email')}<input type="email" name="email" autoComplete="email" required/></label>
-      <label>{t(register?'passNew':'pass')}<input type="password" name="password" autoComplete={register?'new-password':'current-password'} required/></label>
-      {register && <p className="meta">{t('note')}</p>}
       {error && <p role="alert" className="error">{t(error)}</p>}
-      <button disabled={busy}>{t(action)}{busy?'…':''}</button>
+      <button disabled={busy}>{t(email?(reset?'resetTitle':'verifyEmail'):'sendCode')}{busy?'…':''}</button>
+      {email && <p><button type="button" className="secondary" disabled={busy} onClick={()=>{setEmail('');setError('')}}>{t('startAgain')}</button></p>}
+      {!reset && !register && <p><Link to="/forgot-password">{t('forgot')}</Link></p>}
+      <Link to={register||reset?'/login':'/register'}>{t(register||reset?'login':'create')}</Link>
     </form>
   </div>
 }

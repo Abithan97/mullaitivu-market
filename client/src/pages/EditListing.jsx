@@ -21,7 +21,7 @@ export default function EditListing() {
   useEffect(() => {
     api(`/listings/${id}`).then((l) => setF({
       title: l.title, descTamil: l.descTamil || '', descEng: l.descEng || '', descSinhala: l.descSinhala || '', type: l.type, category: l.category,
-      quantity: l.quantity, unit: l.unit, price: l.price ?? '', qualityTag: l.qualityTag,
+      stockRevision: l.stockRevision || 0, quantity: l.quantity, unit: l.unit, price: l.price ?? '', qualityTag: l.qualityTag,
     })).catch((e) => setError(e.message));
   }, [id]);
 

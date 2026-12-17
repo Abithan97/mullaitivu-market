@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import AddCart from './AddCart.jsx';
+import { Link } from 'react-router-dom';
 import { api } from '../api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useLang } from '../context/LangContext.jsx';
@@ -29,9 +31,11 @@ export default function ListingCard({ l }) {
         {l.descTamil && <p lang="ta">{l.descTamil}</p>}
         {l.descEng && <p>{l.descEng}</p>}
         {l.descSinhala && <p lang="si">{l.descSinhala}</p>}
-        <p className="price">{l.price ? `LKR ${l.price}/${l.unit} (${t('sellerPrice')})` : t('priceOnRequest')}</p>
+        <p className="price">{l.price ? `LKR ${l.price}/${l.unit} ` : t('priceOnRequest')}</p>
         <p className="meta">{t('producer')}: {l.producer?.name}</p>
-        {user?.role === 'buyer' && !open && <button onClick={() => setOpen(true)}>{t('requestOrder')}</button>}
+        {l.price>0 && <p className="meta">{t('priceHint')}</p>}
+        {user?.role==='buyer' && l.price>0 && <AddCart item={l}/>}
+        {user?.role === 'buyer' && !l.price && !open && <button onClick={() => setOpen(true)}>{t('askPrice')}</button>}
         {open && (
           <form onSubmit={request}>
             <label>{t('qtyWanted')} ({l.unit})
@@ -44,7 +48,7 @@ export default function ListingCard({ l }) {
             <button type="button" className="secondary" onClick={() => setOpen(false)}>{t('cancel')}</button>
           </form>
         )}
-        {!user && <p className="meta">{t('loginToRequest')}</p>}
+        {!user && <p className="meta"><Link to="/login">{t('buyerLogin')}</Link></p>}
         {status && <p role="status" className="meta">{status}</p>}
       </div>
     </article>

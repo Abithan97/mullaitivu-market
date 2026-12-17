@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import Orders from '../components/Orders.jsx';
 import { Link } from 'react-router-dom';
 import { api } from '../api.js';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -24,12 +25,13 @@ export default function Dashboard() {
     <div className="panel wide">
       <img className="page-photo" src="/images/coast.webp" alt="" />
       {error && <p className="error">{error}</p>}
+      <Orders seller={isProducer} reload={load}/>
       {isProducer && (
         <>
           <h2>{t('myListings')}</h2>
           {listings.map((l) => (
             <div className="line" key={l._id}>
-              <span>{l.hiddenFromMarket && <span className="badge declined">Hidden by admin</span>} <strong>{l.title}</strong>, {l.quantity} {l.unit}, {t(l.status)}</span>
+              <span>{l.hiddenFromMarket && <span className="badge declined">Hidden by admin</span>} <strong>{l.title}</strong>, {l.quantity} {l.unit}, {t(l.quantity<=0?'outStock':l.status)}{l.openOrders>0 && <> · {t('inProgress')} {l.openOrders}</>}</span>
               <span>
                 <Link className="button secondary" to={`/edit/${l._id}`}>{t('edit')}</Link>{' '}
                 {l.status === 'active'
@@ -41,7 +43,7 @@ export default function Dashboard() {
           ))}
         </>
       )}
-      <h2>{isProducer ? t('requestsReceived') : t('requestsSent')}</h2>
+      <h2>{t('enquiries')}</h2>
       {!inquiries.length && <p className="empty">{t('noRequests')}</p>}
       {inquiries.map((i) => (
         <div className="line" key={i._id}>
@@ -51,7 +53,7 @@ export default function Dashboard() {
             {i.quantityWanted ? <> · {i.quantityWanted} {i.listing?.unit}</> : null}
             {i.message && <><br /><em>"{i.message}"</em></>}
             <br /><span className="meta">
-              {isProducer ? `${i.buyer?.name}, ${i.buyer?.location}. ${i.buyer?.phone}, ${i.buyer?.email}` : `${t('producer')}: ${i.producer?.name}, ${i.producer?.phone}`}
+              {isProducer ? `${i.buyer?.name}, ${i.buyer?.location}` : `${t('producer')}: ${i.producer?.name}`}
             </span>
           </span>
           {i.status === 'pending' && (

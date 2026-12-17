@@ -3,6 +3,7 @@ const userSchema = new mongoose.Schema({
   name: { type: String, required: true, trim: true },
   phone: { type: String, required: true },
   email: { type: String, required: true, unique: true, lowercase: true },
+  sessionVersion: {type:Number,default:0},
   passwordHash: { type: String, required: true },
   location: { type: String, required: true },
   role: { type: String, enum: ['producer', 'buyer'], required: true },

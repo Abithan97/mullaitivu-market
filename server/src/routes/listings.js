@@ -7,6 +7,9 @@ import { upload,storePhoto } from '../middleware/upload.js';
 const router = Router();
 const esc = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const TYPES = ['seafood', 'agri'];
+const validStock=(n,unit)=>Number.isFinite(n)&&n>=0&&n<=1000000&&
+  (unit==='kg'?Math.round(n*1000)/1000===n:Number.isInteger(n));
+const validPrice=n=>n>0&&n<=1000000&&Math.round(n*100)/100===n;
 const QUALITY = ['good', 'medium', 'needs ice'];
 
 // Pagination: ?page=1&limit=12  ->  { items, page, limit, total, pages }
@@ -15,12 +18,12 @@ router.get('/', async (req, res, next) => {
     const { type, location, q } = req.query;
     const page = Math.max(1, parseInt(req.query.page, 10) || 1);
     const limit = Math.min(50, Math.max(1, parseInt(req.query.limit, 10) || 12));
-    const filter = { status: 'active', hiddenFromMarket: { $ne: true } };
+    const filter = { status: 'active', quantity: { $gt: 0 }, hiddenFromMarket: { $ne: true } };
     if (TYPES.includes(type)) filter.type = type;
     if (location) filter.location = new RegExp(esc(location), 'i');
     if (q) filter.$or = ['title', 'category', 'descTamil', 'descEng', 'descSinhala'].map((k) => ({ [k]: new RegExp(esc(q), 'i') }));
     const [items, total] = await Promise.all([
-      Listing.find(filter).populate('producer', 'name location').sort('-featured -createdAt').skip((page - 1) * limit).limit(limit),
+      Listing.find(filter).select('-stockRevision -openOrders').populate('producer', 'name location').sort('-featured -createdAt').skip((page - 1) * limit).limit(limit),
       Listing.countDocuments(filter),
     ]);
     res.json({ items, page, limit, total, pages: Math.ceil(total / limit) });
@@ -43,7 +46,8 @@ router.post('/', requireAuth, requireRole('producer'), upload.single('image'), a
     const b = req.body;
     if (!b.title || !TYPES.includes(b.type) || !b.category || !(Number(b.quantity) >= 0))
       return res.status(400).json({ message: 'Title, type, category and quantity are required' });
-    if (b.price && Number(b.price) <= 0) return res.status(400).json({ message: 'Price must be above 0' });
+    if(!validStock(Number(b.quantity),b.unit||'kg'))return res.status(400).json({message:'Use whole units or up to three decimal places for kg.'});
+    if (b.price && !validPrice(Number(b.price))) return res.status(400).json({ message: 'Use a positive price up to LKR 1,000,000 with at most two decimal places.' });
     const me = await User.findById(req.user.id);
     const listing = await Listing.create({
       producer: me._id, title: b.title, descTamil: b.descTamil, descEng: b.descEng, descSinhala: b.descSinhala,
@@ -74,7 +78,7 @@ router.patch('/:id', requireAuth, requireRole('producer'), upload.single('image'
     }
     if (b.price !== undefined) {
       if (b.price === '') update.$unset = { price: 1 };
-      else if (Number(b.price) > 0) update.price = Number(b.price);
+      else if (validPrice(Number(b.price))) update.price = Number(b.price);
       else return res.status(400).json({ message: 'Price must be above 0' });
     }
     if (b.qualityTag !== undefined) {
@@ -83,8 +87,20 @@ router.patch('/:id', requireAuth, requireRole('producer'), upload.single('image'
     }
     if (b.status && ['active', 'sold'].includes(b.status)) update.status = b.status; // allows re-activating
     if (req.file) update.imageUrl = await storePhoto(req.file);
-    const l = await Listing.findOneAndUpdate({ _id: req.params.id, producer: req.user.id }, update, { returnDocument: 'after', runValidators: true });
-    l ? res.json(l) : res.status(404).json({ message: 'Listing not found' });
+    const where = { _id:req.params.id, producer:req.user.id };
+    if (update.quantity!==undefined || update.unit!==undefined) {
+      const current=await Listing.findOne(where);
+      if (!current) return res.sendStatus(404);
+      if(!validStock(update.quantity??current.quantity,update.unit??current.unit))
+        return res.status(400).json({message:'Use whole units or up to three decimal places for kg.'});
+      if (Number(b.stockRevision??0)!==current.stockRevision)
+        return res.status(409).json({message:'Stock changed. Reload this listing before saving.'});
+      where.stockRevision=current.stockRevision || {$in:[0,null]};
+      update.$inc={stockRevision:1};
+      if(update.unit && current.unit!==update.unit)where.openOrders={ $in:[0,null] };
+    }
+    const l = await Listing.findOneAndUpdate(where, update, { returnDocument: 'after', runValidators: true });
+    l ? res.json(l) : res.status(409).json({ message:'Reload stock. Units cannot change during an open order.' });
   } catch (e) { next(e); }
 });
 
@@ -97,8 +113,8 @@ router.patch('/:id/sold', requireAuth, requireRole('producer'), async (req, res,
 
 router.delete('/:id', requireAuth, requireRole('producer'), async (req, res, next) => {
   try {
-    const l = await Listing.findOneAndDelete({ _id: req.params.id, producer: req.user.id });
-    l ? res.json({ ok: true }) : res.status(404).json({ message: 'Listing not found' });
+    const l = await Listing.findOneAndDelete({ _id: req.params.id, producer: req.user.id, openOrders:{$in:[0,null]} });
+    l ? res.json({ ok: true }) : res.status(409).json({ message: 'Finish open orders before deleting this item.' });
   } catch (e) { next(e); }
 });
 

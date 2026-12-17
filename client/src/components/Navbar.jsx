@@ -1,10 +1,12 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { useShop } from '../context/Shop.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useLang } from '../context/LangContext.jsx';
 
 export default function Navbar() {
   const { user, logout } = useAuth();
   const { lang, setLang, t } = useLang();
+  const {cart,count} = useShop();
   const nav = useNavigate();
   return (
     <header className="nav">
@@ -18,7 +20,11 @@ export default function Navbar() {
           <option value="en">EN</option><option value="ta">தமிழ்</option><option value="si">සිංහල</option>
         </select>
         {user?.role === 'producer' && <Link to="/new">{t('addListing')}</Link>}
-        {user && <Link to="/dashboard">{user.role === 'producer' ? t('myListings') : t('myRequests')}</Link>}
+        {user?.role==='buyer' && <Link to="/cart" className="cart-nav">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M2 3h3l3 13h11l3-9H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
+          {t('cart')} <b>{cart.length}</b></Link>}
+        {user && <Link to="/dashboard">{t(user.role==='producer'?'account':'orders')}
+          {user.role==='producer' && <b className="counter" aria-label={t('placed')+' '+count}>{count}</b>}</Link>}
         {user
           ? <button className="link" onClick={() => { logout(); nav('/'); }}>{t('logout')} ({user.name})</button>
           : <><Link to="/login">{t('login')}</Link><Link className="join" to="/register">{t('register')}</Link></>}

@@ -1,3 +1,4 @@
+import {shopLabel} from '../i18n/shop.js'
 import {formLabel} from '../i18n/forms.js'
 import {publicLabel} from '../i18n/public.js';
 import { createContext, useContext, useEffect, useState } from 'react';
@@ -14,6 +15,6 @@ export function LangProvider({ children }) {
     document.documentElement.lang = lang;
     try { localStorage.setItem('lang', lang); } catch { /* ignore */ }
   }, [lang]);
-  const t = (key) => formLabel(lang,key) ?? publicLabel(lang,key) ?? strings[lang]?.[key] ?? strings.en[key] ?? key;
+  const t = (key) => shopLabel(lang,key) ?? formLabel(lang,key) ?? publicLabel(lang,key) ?? strings[lang]?.[key] ?? strings.en[key] ?? key;
   return <Ctx.Provider value={{ lang, setLang, t }}>{children}</Ctx.Provider>;
 }

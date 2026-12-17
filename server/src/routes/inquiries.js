@@ -10,8 +10,9 @@ const router = Router();
 router.post('/', requireAuth, requireRole('buyer'), async (req, res, next) => {
   try {
     const { listingId, message, quantityWanted } = req.body;
-    const listing = await Listing.findById(listingId).populate('producer', 'name email phone');
+    const listing = await Listing.findById(listingId).populate('producer', 'name email');
     if (!listing || listing.hiddenFromMarket || listing.status !== 'active') return res.status(404).json({ message: 'Listing not found or already sold' });
+    if (listing.price) return res.status(409).json({message:'Use the cart for priced listings.'});
     if (quantityWanted !== undefined && quantityWanted !== '' && !(Number(quantityWanted) > 0))
       return res.status(400).json({ message: 'Quantity must be above 0' });
 
@@ -24,7 +25,7 @@ router.post('/', requireAuth, requireRole('buyer'), async (req, res, next) => {
       message: message?.trim() || undefined,
       quantityWanted: quantityWanted ? Number(quantityWanted) : undefined,
     });
-    const buyer = await User.findById(req.user.id).select('name phone email location');
+    const buyer = await User.findById(req.user.id).select('name location');
     notifyNewInquiry({ producer: listing.producer, buyer, listing, quantityWanted: inq.quantityWanted, message: inq.message });
     res.status(201).json(inq);
   } catch (e) { next(e); }
@@ -34,7 +35,7 @@ router.get('/mine', requireAuth, async (req, res, next) => {
   try {
     const filter = req.user.role === 'producer' ? { producer: req.user.id } : { buyer: req.user.id };
     res.json(await Inquiry.find(filter).sort('-createdAt')
-      .populate('listing', 'title unit price').populate('buyer', 'name phone email location').populate('producer', 'name phone'));
+      .populate('listing', 'title unit price').populate('buyer', 'name location').populate('producer', 'name'));
   } catch (e) { next(e); }
 });
 
@@ -50,7 +51,7 @@ router.patch('/:id/status', requireAuth, requireRole('producer'), async (req, re
     if (producerNote) inq.producerNote = String(producerNote).slice(0, 500);
     await inq.save();
     const [buyer, producer, listing] = await Promise.all([
-      User.findById(inq.buyer).select('name email'), User.findById(inq.producer).select('name phone'), Listing.findById(inq.listing).select('title'),
+      User.findById(inq.buyer).select('name email'), User.findById(inq.producer).select('name'), Listing.findById(inq.listing).select('title'),
     ]);
     notifyInquiryStatus({ buyer, producer, listing, status, producerNote: inq.producerNote });
     res.json(inq);

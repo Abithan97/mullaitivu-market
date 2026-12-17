@@ -3,6 +3,10 @@ import {Home,About,Guide,Contact,Footer} from './pages/Public.jsx'
 import {useEffect} from 'react'
 import {useLocation} from 'react-router-dom'
 import { Routes, Route, Navigate } from 'react-router-dom';
+import { ShopProvider } from './context/Shop.jsx'
+import { Terms } from './pages/Help.jsx'
+import Cart from './pages/Cart.jsx'
+import Account from './components/Account.jsx'
 import Navbar from './components/Navbar.jsx';
 import Browse from './pages/Browse.jsx';
 import Login from './pages/Login.jsx';
@@ -22,7 +26,7 @@ export default function App() {
   const {pathname}=useLocation()
   useEffect(()=>{window.scrollTo(0,0)},[pathname])
   return (
-    <SiteProvider>
+    <SiteProvider><ShopProvider>
       <Navbar />
       <main>
         <Routes>
@@ -32,6 +36,9 @@ export default function App() {
           <Route path="/how-it-works" element={<Guide />} />
           <Route path="/market" element={<Browse />} />
           <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="/forgot-password" element={<Account reset/>} />
+          <Route path="/terms" element={<Terms/>} />
+          <Route path="/cart" element={<Guard role="buyer"><Cart/></Guard>} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/new" element={<Guard role="producer"><NewListing /></Guard>} />
@@ -40,6 +47,6 @@ export default function App() {
         </Routes>
       </main>
       <Footer/>
-    </SiteProvider>
+    </ShopProvider></SiteProvider>
   );
 }

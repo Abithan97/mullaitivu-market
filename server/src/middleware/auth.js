@@ -1,12 +1,17 @@
-import jwt from 'jsonwebtoken';
-export function requireAuth(req, res, next) {
-  const token = (req.headers.authorization || '').replace('Bearer ', '');
+import jwt from 'jsonwebtoken'
+import User from '../models/User.js'
+export async function requireAuth(req, res, next) {
+  res.set('Cache-Control','private, no-store')
+  let claims
   try {
-    req.user = jwt.verify(token, process.env.JWT_SECRET);
-    next();
-  } catch {
-    res.status(401).json({ message: 'Please log in' });
-  }
+    claims = jwt.verify((req.headers.authorization || '').replace(/^Bearer /,''), process.env.JWT_SECRET, { algorithms:['HS256'] })
+  } catch { return res.status(401).json({message:'sessionExpired'}) }
+  try {
+    const account = await User.findById(claims.id).select('role sessionVersion name')
+    if(!account || claims.version !== (account.sessionVersion||0))return res.status(401).json({message:'sessionExpired'})
+    req.user = {id:account.id,role:account.role,name:account.name}
+    next()
+  } catch(err){next(err)}
 }
 export const requireRole = (role) => (req, res, next) =>
-  req.user?.role === role ? next() : res.status(403).json({ message: `Only ${role}s can do this` });
+  req.user?.role === role ? next() : res.status(403).json({ message: 'This account cannot do that' })

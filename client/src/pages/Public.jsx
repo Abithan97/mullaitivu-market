@@ -4,6 +4,7 @@ import {useLang} from '../context/LangContext.jsx'
 import {useAuth} from '../context/AuthContext.jsx'
 import {useSite} from '../context/Site.jsx'
 import {api} from '../api.js'
+import {Support} from './Help.jsx'
 import ListingCard from '../components/ListingCard.jsx'
 
 function useCopy(){
@@ -81,7 +82,7 @@ export function Guide(){
 }
 
 export function Contact(){
-  const {data,t}=useCopy()
+  const {t}=useCopy()
   const [state,setState]=useState('')
   async function send(e){
     e.preventDefault()
@@ -94,7 +95,7 @@ export function Contact(){
     }catch(err){setState(err.message)}
   }
   return <section className="contact"><div><small>{t('place')}</small><h1>{t('support')}</h1>
-    {data.contactEmail && <a href={'mailto:'+data.contactEmail}>{data.contactEmail}</a>}<FAQ/></div>
+    <Support/><FAQ/></div>
     <form onSubmit={send} className="panel">
       <label>{t('email')}<input type="email" name="email" required maxLength={254}/></label>
       <label>{t('subject')}<input name="subject" required maxLength={120}/></label>
@@ -106,5 +107,8 @@ export function Contact(){
 export function Footer(){
   const {t}=useLang()
   return <footer><strong>Mullaitivu Market</strong><Link to="/market">{t('market')}</Link><Link to="/about">{t('about')}</Link>
-  <Link to="/how-it-works">{t('guide')}</Link><Link to="/contact">{t('contact')}</Link></footer>
+  <Link to="/how-it-works">{t('guide')}</Link><Link to="/contact">{t('contact')}</Link>
+  <Link to="/terms">{t('terms')}</Link>
+  <div className="support-row"><span>{t('support')}</span><Support/></div>
+  <div className="rights">© {new Date().getFullYear()} Mullaitivu Market · {t('rights')}</div></footer>
 }
