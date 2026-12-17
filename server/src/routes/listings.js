@@ -4,10 +4,18 @@ import User from '../models/User.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { upload } from '../middleware/upload.js';
 
+import {challenge,enabled} from '../services/photoCheck.js'
+import {rateLimit} from '../middleware/rateLimit.js'
+import {route} from '../services/catalog.js'
+import {notifyMatches} from '../services/alerts.js'
 import {ratings} from './community.js'
 import {visible,productDetails} from '../services/catalog.js'
 
 const router = Router();
+const photoLimit=rateLimit({max:25})
+router.get('/photo-options',requireAuth,requireRole('producer'),route(()=>({ai:enabled(),vision:Boolean(process.env.GEMINI_API_KEY)})))
+router.post('/camera',requireAuth,requireRole('producer'),photoLimit,route(req=>challenge(req.user.id)))
+const limitScan=(req,res,next)=>(req.body?.scanPhotos==='true'||req.body?.inspectCover==='true')&&req.files?.length?photoLimit(req,res,next):next()
 const esc = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const TYPES = ['seafood', 'agri'];
 const validStock=(n,unit)=>Number.isFinite(n)&&n>=0&&n<=1000000&&
@@ -44,7 +52,7 @@ router.get('/:id', requireAuth, requireRole('producer'), async (req, res, next) 
   } catch (e) { next(e); }
 });
 
-router.post('/', requireAuth, requireRole('producer'), upload.array('image',4), async (req, res, next) => {
+router.post('/', requireAuth, requireRole('producer'), upload.array('image',4), limitScan, async (req, res, next) => {
   try {
     const b = req.body;
     if (!b.title || !TYPES.includes(b.type) || !b.category || !(Number(b.quantity) >= 0))
@@ -56,14 +64,15 @@ router.post('/', requireAuth, requireRole('producer'), upload.array('image',4), 
       producer: me._id, title: b.title, descTamil: b.descTamil, descEng: b.descEng, descSinhala: b.descSinhala,
       type: b.type, category: b.category.toLowerCase(), quantity: Number(b.quantity), unit: b.unit || 'kg',
       price: b.price ? Number(b.price) : undefined, qualityTag: QUALITY.includes(b.qualityTag) ? b.qualityTag : 'good',
-      ...await productDetails(b,req.files), location: me.location,
+      ...await productDetails(b,req.files,req.user.id), location: me.location,
     });
-    res.status(201).json(listing);
+    res.status(201).json({...listing.toObject(),photoHashes:undefined});
+    void notifyMatches(listing)
   } catch (e) { next(e); }
 });
 
 // Edit own listing (all fields optional; new photo replaces the old one).
-router.patch('/:id', requireAuth, requireRole('producer'), upload.array('image',4), async (req, res, next) => {
+router.patch('/:id', requireAuth, requireRole('producer'), upload.array('image',4), limitScan, async (req, res, next) => {
   try {
     const b = req.body;
     if(req.files?.length && !await Listing.exists({_id:req.params.id,producer:req.user.id}))return res.sendStatus(404)
@@ -89,7 +98,7 @@ router.patch('/:id', requireAuth, requireRole('producer'), upload.array('image',
       update.qualityTag = b.qualityTag;
     }
     if (b.status && ['active', 'sold'].includes(b.status)) update.status = b.status; // allows re-activating
-    Object.assign(update,await productDetails(b,req.files));
+    Object.assign(update,await productDetails(b,req.files,req.user.id,req.params.id));
     const where = { _id:req.params.id, producer:req.user.id };
     if (update.quantity!==undefined || update.unit!==undefined) {
       const current=await Listing.findOne(where);
@@ -103,6 +112,7 @@ router.patch('/:id', requireAuth, requireRole('producer'), upload.array('image',
       if(update.unit && current.unit!==update.unit)where.openOrders={ $in:[0,null] };
     }
     const l = await Listing.findOneAndUpdate(where, update, { returnDocument: 'after', runValidators: true });
+    if(l)void notifyMatches(l)
     l ? res.json(l) : res.status(409).json({ message:'Reload stock. Units cannot change during an open order.' });
   } catch (e) { next(e); }
 });

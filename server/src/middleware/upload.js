@@ -14,12 +14,17 @@ const s3=S3_BUCKET?new S3Client({
 }):null
 const extensions={'image/png':'.png','image/jpeg':'.jpg','image/webp':'.webp'}
 export const upload=multer({storage:multer.memoryStorage(),limits:{fileSize:5_000_000,files:4,fields:28}})
-export async function storePhoto(file){
+export function photoMime(file){
   const body=file.buffer
   const mime=body.subarray(0,8).toString('hex')==='89504e470d0a1a0a'?'image/png':
     body.subarray(0,3).toString('hex')==='ffd8ff'?'image/jpeg':
     body.toString('ascii',0,4)==='RIFF' && body.toString('ascii',8,12)==='WEBP'?'image/webp':null
   if(!mime || file.mimetype!==mime)throw Object.assign(new Error('Use JPEG, PNG or WebP.'),{status:400})
+  return mime
+}
+export async function storePhoto(file){
+  const mime=photoMime(file)
+  const body=file.buffer
   const filename=randomUUID()+extensions[mime]
   if(s3)await s3.send(new PutObjectCommand({Bucket:S3_BUCKET,Key:'listings/'+filename,Body:body,ContentType:mime}))
   else await writeFile(dir+filename,body,{flag:'wx'})

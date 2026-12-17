@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react'
-import {Link} from 'react-router-dom'
+import {Link,useSearchParams} from 'react-router-dom'
 import {useAuth} from '../context/AuthContext.jsx'
 import {useLang} from '../context/LangContext.jsx'
 import {money} from '../context/Shop.jsx'
@@ -58,6 +58,8 @@ export default function Requests(){
   const {user}=useAuth()
   const {t}=useLang()
   const buyer=user.role==='buyer'
+  const [params]=useSearchParams()
+  const selected=buyer?params.get('request'):null
   const now=useNow()
   const [page,setPage]=useState(1)
   const [version,refresh]=useState(0)
@@ -67,11 +69,11 @@ export default function Requests(){
   const [error,setError]=useState('')
   useEffect(()=>{
     let live=true
-    Promise.all([api(endpoint+'?page='+page),buyer?[]:api('/listings/mine')])
+    Promise.all([api(endpoint+'?page='+(selected?1:page)+(selected?'&request='+encodeURIComponent(selected):'')),buyer?[]:api('/listings/mine')])
       .then(([result,list])=>{if(live){setData(result);setStock(list)}})
       .catch(e=>{if(live)setError(e.message)})
     return ()=>{live=false}
-  },[page,version,buyer])
+  },[page,version,buyer,selected])
   async function send(path,method,body,after){
     if(busy)return
     lock(true);setError('')
@@ -86,7 +88,8 @@ export default function Requests(){
     <div className="order-top"><h1>{t('requirements')}</h1>
       <button className="secondary" onClick={()=>{setError('');refresh(v=>v+1)}}>{t('reloadList')}</button></div>
     <p>{t(buyer?'buyerIntro':'sellerIntro')}</p>
-    {buyer&&<NewRequest send={send} busy={busy}/>}
+    {selected&&<Link to="/requests">← {t('requirements')}</Link>}
+    {buyer&&!selected&&<NewRequest send={send} busy={busy}/>}
     {error&&<p className="error" role="alert">{t(error)}</p>}
     {!data&&!error&&<p>…</p>}
     {data&&!data.items.length&&<p className="empty">{t('noNeeds')}</p>}

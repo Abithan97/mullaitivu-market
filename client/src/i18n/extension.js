@@ -1,5 +1,44 @@
 // Interface strings stay available even when external translation services are offline.
 const rows=`
+aiScoreLabel|AI generation score|AI உருவாக்க மதிப்பெண்|AI නිර්මාණ ලකුණු
+consentVision|Send the first photo to Google Gemini to check visible damage and read the code. Results are public. Google may use free-tier photos to improve products. Exclude personal data.|சேதம் மற்றும் குறியீட்டைச் சரிபார்க்க முதல் படத்தை Google Gemini க்கு அனுப்பு. முடிவுகள் பொதுவானவை. இலவசச் சேவையின் படங்களை Google மேம்பாட்டுக்குப் பயன்படுத்தலாம். தனிப்பட்ட தகவல்களை நீக்கவும்.|හානි සහ කේතය පරීක්ෂා කිරීමට පළමු ඡායාරූපය Google Gemini වෙත යවන්න. ප්‍රතිඵල ප්‍රසිද්ධයි. නොමිලේ යවන ඡායාරූප Google විසින් වැඩිදියුණු කිරීම් සඳහා භාවිත කළ හැක. පෞද්ගලික තොරතුරු ඉවත් කරන්න.
+visibleDamage|Possible visible damage. Ask the seller for details.|சேதம் இருக்கலாம். விற்பனையாளரிடம் கேட்கவும்.|හානි තිබිය හැක. විකුණුම්කරුගෙන් විමසන්න.
+noDamage|No obvious surface damage detected.|வெளிப்படையான சேதம் தெரியவில்லை.|පැහැදිලි මතුපිට හානියක් හඳුනාගෙන නැත.
+unclearView|Cannot assess the product from this photo.|இந்தப் படத்தில் பொருளை மதிப்பிட முடியவில்லை.|මෙම ඡායාරූපයෙන් ඇගයිය නොහැක.
+readCode|The code read by AI matches. Check the photo yourself.|AI வாசித்த குறியீடு பொருந்துகிறது. படத்தையும் சரிபார்க்கவும்.|AI කියවූ කේතය ගැළපේ. ඡායාරූපයද බලන්න.
+unreadCode|Code missing, unreadable or different. Check manually.|குறியீட்டை வாசிக்க முடியவில்லை அல்லது பொருந்தவில்லை. நேரடியாகச் சரிபார்க்கவும்.|කේතය කියවිය නොහැක හෝ නොගැළපේ. පරීක්ෂා කරන්න.
+reviewHint|You can rate this item after the seller marks your order delivered.|விற்பனையாளர் வழங்கியதாகக் குறித்த பின் மதிப்பிடலாம்.|විකුණුම්කරු භාර දුන් බව සඳහන් කළ පසු ඇගයිය හැක.
+sellerQuestions|Buyer price questions appear here. Reply with a unit price. For orders at a different price, send a quote under Buying requests.|விலை விசாரணைகளுக்கு அலகு விலையுடன் பதிலளிக்கவும். மாற்று விலைக்கு கொள்வனவுத் தேவைகளில் சலுகை அனுப்பவும்.|මිල විමසීම් සඳහා ඒකක මිල දෙන්න. වෙනත් මිලකට ඇණවුම් සඳහා ඉල්ලීම් හරහා මිල යවන්න.
+buyerQuestions|Choose Ask for a price on a product. Replies are estimates. Use Buying requests to order at an agreed price.|பொருளில் விலை கேட்கவும். பதில் ஒரு மதிப்பீடு. ஒப்புக்கொண்ட விலைக்கு கொள்வனவுத் தேவைகளைப் பயன்படுத்தவும்.|භාණ්ඩයක මිල විමසන්න. පිළිතුරු ඇස්තමේන්තු පමණි. එකඟ මිලකට ඉල්ලීම් භාවිත කරන්න.
+reply|Send price|விலையை அனுப்பு|මිල යවන්න
+priceRequired|Enter a valid unit price.|சரியான அலகு விலை தேவை.|වලංගු ඒකක මිලක් දෙන්න.
+notices|Alerts|அறிவிப்புகள்|දැනුම්දීම්
+noAlerts|No alerts yet|அறிவிப்புகள் இல்லை|දැනුම්දීම් නැත
+readAll|Mark all as read|அனைத்தையும் படித்ததாகக் குறி|සියල්ල කියවූ ලෙස සලකන්න
+matchAlert|Possible match for your request|உங்கள் தேவைக்குப் பொருந்தக்கூடிய பொருள்|ඉල්ලීමට ගැළපිය හැකි භාණ්ඩයක්
+offerAlert|New quotation|புதிய விலைச் சலுகை|නව මිලක්
+questionAlert|New price enquiry|புதிய விலை விசாரணை|නව මිල විමසීමක්
+replyAlert|Price enquiry answered|விலை விசாரணைக்குப் பதில்|මිල විමසීමට පිළිතුරක්
+openCam|Take a photo|படம் எடு|ඡායාරූපයක් ගන්න
+snap|Capture|படம்பிடி|ඡායාරූපය ගන්න
+writeCode|Write this code on paper and include it beside the product. Save within 5 minutes.|இந்தக் குறியீட்டைக் காகிதத்தில் எழுதி பொருளருகே வைத்துப் படம் எடுக்கவும். 5 நிமிடங்களில் சேமிக்கவும்.|කේතය කඩදාසියක ලියා භාණ්ඩය අසල තබා ඡායාරූපය ගන්න. විනාඩි 5ක් තුළ සුරකින්න.
+submitBy|Save before|இந்த நேரத்திற்குள் சேமிக்கவும்|පෙර සුරකින්න
+cameraError|Allow camera access on HTTPS or localhost, or choose a photo below.|கேமரா அனுமதி வழங்கவும் அல்லது படத்தைத் தேர்ந்தெடுக்கவும்.|කැමරාවට අවසර දෙන්න හෝ පින්තූරයක් තෝරන්න.
+finishCam|Take the photo or close the camera before saving.|படம் எடுக்கவும் அல்லது கேமராவை மூடவும்.|ඡායාරූපය ගන්න හෝ කැමරාව වසන්න.
+retake|Code expired or used. Remove the first photo and retake it.|குறியீடு முடிந்தது. முதல் படத்தை நீக்கி மீண்டும் எடுக்கவும்.|කේතය අවලංගුයි. පළමු ඡායාරූපය ඉවත් කර නැවත ගන්න.
+duplicateSet|Remove duplicate photos.|ஒரே படத்தை மீண்டும் சேர்க்க வேண்டாம்.|එකම ඡායාරූපය දෙවරක් ඇතුළත් නොකරන්න.
+smallPhoto|Low resolution. Try a larger image.|தெளிவு குறைவு. பெரிய படத்தைப் பயன்படுத்தவும்.|විභේදනය අඩුයි. විශාල රූපයක් ගන්න.
+exposure|Check lighting before saving.|வெளிச்சத்தைச் சரிபார்க்கவும்.|ආලෝකය පරීක්ෂා කරන්න.
+lowDetail|Limited detail. Check the focus.|படத்தின் தெளிவைச் சரிபார்க்கவும்.|නාභිගත කිරීම පරීක්ෂා කරන්න.
+received|Photo received|படம் பெறப்பட்டது|ඡායාරූපය ලැබුණි
+compareCode|Check the handwritten code in the photo against|படத்தில் எழுதிய குறியீட்டை ஒப்பிடவும்|ඡායාරූපයේ ලියූ කේතය සසඳන්න
+reused|Identical file found in another listing.|இதே படம் இன்னொரு பதிவிலும் உள்ளது.|මෙම ගොනුව වෙනත් දැන්වීමකද ඇත.
+consentAI|Send these photos to Sightengine for AI detection and show results publicly. Avoid personal details.|AI சோதனைக்காகப் படங்களை Sightengine க்கு அனுப்பி முடிவைப் பொதுவில் காட்டு. தனிப்பட்ட தகவல்களைத் தவிர்க்கவும்.|AI පරීක්ෂාවට ඡායාරූප Sightengine වෙත යවා ප්‍රතිඵල ප්‍රසිද්ධ කරන්න. පුද්ගලික තොරතුරු ඉවත් කරන්න.
+unchecked|No AI image check|AI படச் சோதனை செய்யவில்லை|AI පරීක්ෂාව කර නැත
+scanFailed|AI check unavailable|AI சோதனை கிடைக்கவில்லை|AI පරීක්ෂාව නොමැත
+checkAI|Possible AI generation. Ask for another photo.|AI மூலம் உருவாக்கியிருக்கலாம். வேறு படம் கேட்கவும்.|AI මගින් නිර්මාණය වූවක් විය හැක. තවත් ඡායාරූපයක් ඉල්ලන්න.
+noStrongSignal|No strong AI signal detected.|வலுவான AI அறிகுறி இல்லை.|ප්‍රබල AI ලකුණු හමු නොවීය.
+photoLimits|These checks cannot confirm capture time, authenticity or food safety.|இவை படம் எடுத்த நேரம், உண்மைத் தன்மை அல்லது உணவுப் பாதுகாப்பை உறுதிப்படுத்தாது.|මෙයින් ගත් වේලාව, සත්‍යතාව හෝ ආහාර සුරක්ෂිතතාව තහවුරු නොවේ.
 profile|My profile|என் சுயவிவரம்|මගේ පැතිකඩ
 avatar|Profile photo (up to 5 MB)|சுயவிவரப் படம் (5 MB வரை)|පැතිකඩ ඡායාරූපය (5 MB දක්වා)
 bio|About your business|உங்கள் தொழில் பற்றி|ඔබේ ව්‍යාපාරය ගැන

@@ -1,4 +1,5 @@
 import {useState,useEffect} from 'react'
+import Camera from './Camera.jsx'
 import {useLang} from '../context/LangContext.jsx'
 
 // Always work in Sri Lankan time, irrespective of the phone's time zone.
@@ -9,6 +10,9 @@ export function appendHarvest(form,source){
   for(const k of ['harvestedAt','expiresAt'])if(source.elements[k].value)form.append(k,instant(source.elements[k].value))
   form.append('storage',source.elements.storage.value)
   if(source.elements.clearPhotos?.checked)form.append('clearPhotos','true')
+  if(source.elements.cameraTicket)form.append('cameraTicket',source.elements.cameraTicket.value)
+  if(source.elements.inspectCover?.checked)form.append('inspectCover','true')
+  if(source.elements.scanPhotos?.checked)form.append('scanPhotos','true')
   for(const file of source.elements.gallery.files)form.append('image',file)
 }
 export function Harvest({initial={}}){
@@ -23,8 +27,7 @@ export function Harvest({initial={}}){
       {['ambient','iced','chilled','frozen'].map(k=><option key={k} value={k}>{t(k)}</option>)}
     </select></label>
     <p className="meta">{t('clockNote')}</p>
-    <label>{t('images')}<input type="file" multiple name="gallery" accept="image/png,image/jpeg,image/webp"
-      onChange={e=>e.target.setCustomValidity(e.target.files.length>4||[...e.target.files].some(f=>f.size>5000000)?t('images'):'')}/></label>
+    <Camera/>
     {initial.imageUrl&&<><p className="meta">{t('replaceSet')}</p><label className="inline-check"><input type="checkbox" name="clearPhotos"/>{t('removeSet')}</label></>}
   </fieldset>
 }

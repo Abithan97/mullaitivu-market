@@ -25,9 +25,10 @@ export default function NewListing() {
     if (busy) return;
     const form = new FormData();
     Object.entries(f).forEach(([k, v]) => v !== '' && form.append(k, v));
+    if(e.currentTarget.elements.gallery.disabled){setError(t('finishCam'));return}
     appendHarvest(form,e.currentTarget);
     try { await api('/listings', { method: 'POST', form }); nav('/dashboard'); }
-    catch (err) { setError(err.message); }
+    catch (err) { setError(t(err.message)); }
   };
 
   return (

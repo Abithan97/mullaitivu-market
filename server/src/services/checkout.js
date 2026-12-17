@@ -7,7 +7,7 @@ import {Demand} from '../models/Community.js'
 import {visible,current,objectId} from './catalog.js'
 import {problem} from './otp.js'
 
-export const delivery = Math.round(Number(process.env.DELIVERY_LKR||500)*100)
+export const delivery = Math.round(Number(process.env.DELIVERY_LKR||5000)*100)
 if (!Number.isSafeInteger(delivery)||delivery<0||delivery>100000000) throw Error('Invalid DELIVERY_LKR')
 export function charges(subtotal) {
   // Round the buyer fee once per seller order, never on delivery.

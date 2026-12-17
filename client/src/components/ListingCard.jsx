@@ -14,17 +14,20 @@ export default function ListingCard({ l,detail=false }) {
   const [form, setForm] = useState({ quantityWanted: '', message: '' });
   const [status, setStatus] = useState('');
 
+  const [sending,lock]=useState(false)
   const now=useNow()
   if(Date.parse(l.expiresAt)<=now)return null
   const path='/product/'+l._id
   const request = async (e) => {
     e.preventDefault();
+    if(sending)return
+    lock(true)
     try {
       await api('/inquiries', { method: 'POST', body: { listingId: l._id, ...form } });
       setStatus(t('requestSent'));
       setOpen(false);
       setForm({ quantityWanted: '', message: '' });
-    } catch (err) { setStatus(err.message); }
+    } catch (err) { setStatus(t(err.message)); } finally {lock(false)}
   };
 
   return (
@@ -42,16 +45,16 @@ export default function ListingCard({ l,detail=false }) {
         <p className="meta">{t('producer')}: {l.producer?.name}</p>
         {l.price>0 && <p className="meta">{t('priceHint')}</p>}
         {user?.role==='buyer' && l.price>0 && <AddCart item={l}/>}
-        {user?.role === 'buyer' && !l.price && !open && <button onClick={() => setOpen(true)}>{t('askPrice')}</button>}
+        {user?.role === 'buyer' && !open && <button className="secondary" onClick={() => setOpen(true)}>{t('askPrice')}</button>}
         {open && (
           <form onSubmit={request}>
             <label>{t('qtyWanted')} ({l.unit})
-              <input type="number" min="1" step="any" value={form.quantityWanted} onChange={(e) => setForm({ ...form, quantityWanted: e.target.value })} />
+              <input type="number" min={l.unit==='kg'?0.001:1} step={l.unit==='kg'?0.001:1} value={form.quantityWanted} onChange={(e) => setForm({ ...form, quantityWanted: e.target.value })} />
             </label>
             <label>{t('msgOpt')}
               <textarea rows={2} maxLength={500} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} />
             </label>
-            <button>{t('sendRequest')}</button>{' '}
+            <button disabled={sending}>{t('sendRequest')}</button>{' '}
             <button type="button" className="secondary" onClick={() => setOpen(false)}>{t('cancel')}</button>
           </form>
         )}

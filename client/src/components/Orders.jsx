@@ -11,8 +11,8 @@ export default function Orders({seller,reload}){
   const {t}=useLang()
   const {state}=useLocation()
   const {refresh}=useShop()
-  const [reviewed,setReviewed]=useState([])
-  useEffect(()=>{if(!seller)api('/community/reviews/mine').then(setReviewed).catch(e=>setError(e.message))},[seller])
+  const [reviewed,setReviewed]=useState({})
+  useEffect(()=>{if(!seller)api('/community/feedback').then(rows=>setReviewed(Object.fromEntries(rows.filter(r=>r.listing).map(r=>[r.listing._id,r.stars])))).catch(e=>setError(e.message))},[seller])
   const [page,setPage]=useState(1)
   const [data,setData]=useState(null)
   const [busy,setBusy]=useState(false)
@@ -23,7 +23,8 @@ export default function Orders({seller,reload}){
   useEffect(()=>{
     load()
     const timer=setInterval(()=>{if(!document.hidden){load();if(seller)reload()}},30000)
-    return ()=>clearInterval(timer)
+    window.addEventListener('focus',load)
+    return ()=>{clearInterval(timer);window.removeEventListener('focus',load)}
   },[page])
   async function change(id,status){
     if(busy||!window.confirm(t('confirmAction')+' '+t(status)+'?'))return
@@ -50,7 +51,8 @@ export default function Orders({seller,reload}){
             <span>{i.title} · {i.quantity} {i.unit} × {money(i.price)}</span><strong>{money(i.amount)}</strong>
           </div>)}
           {!seller&&o.status==='completed'&&o.items.map(i=><ReviewForm key={i.listing} line={i} order={o._id}
-            reviewed={reviewed.includes(i.listing)} done={id=>setReviewed(prev=>[...prev,id])}/>)}
+            reviewed={reviewed[i.listing]} done={(id,stars)=>setReviewed(prev=>({...prev,[id]:stars}))}/>)}
+          {!seller&&['confirmed','placed'].includes(o.status)&&<p className="meta">{t('reviewHint')}</p>}
           <p>{t('address')} · {o.address}</p>
           {seller?<p className="earnings">{t('sellerGets')} · {money(o.payment==='reversed'?0:o.net)}</p>:<Breakdown data={o}/>}
           {actions.map((status,i)=><button key={status} disabled={busy} className={i?'secondary':''} onClick={()=>change(o._id,status)}>{t('set_'+status)}</button>)}

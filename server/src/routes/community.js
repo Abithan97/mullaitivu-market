@@ -1,3 +1,4 @@
+import {Mail,queueNotice} from '../services/orderMail.js'
 import {Router} from 'express'
 import mongoose from 'mongoose'
 import {requireAuth,requireRole} from '../middleware/auth.js'
@@ -33,6 +34,31 @@ router.get('/products/:id',route(async(req,res)=>{
   return {...rated,reviews}
 }))
 router.use(requireAuth)
+router.get('/alerts',route(async req=>{
+  const filter={recipient:req.user.id,notice:{$exists:true}}
+  const [items,count]=await Promise.all([
+    Mail.find(filter).select('title path seen createdAt notice').sort('-createdAt').limit(25).lean(),
+    Mail.countDocuments({...filter,seen:{$ne:true}})
+  ])
+  return {items,count}
+}))
+router.patch('/alerts/read',route(async req=>{
+  await Mail.updateMany({recipient:req.user.id,notice:{$exists:true},seen:{$ne:true}},{$set:{seen:true}})
+  return {ok:true}
+}))
+router.get('/eligibility/:id',buyer,route(async req=>{
+  const listing=req.params.id
+  if(!objectId(listing))throw problem(400,'invalidReview')
+  const review=await Review.findOne({listing,buyer:req.user.id}).select('stars comment').lean()
+  if(review)return {review}
+  const order=await Order.findOne({buyer:req.user.id,status:'completed',payment:'demo','items.listing':listing}).select('_id')
+  return {order:order?.id||null}
+}))
+router.get('/feedback',route(async req=>{
+  const filter=req.user.role==='producer'?{seller:req.user.id}:{buyer:req.user.id}
+  const rows=await Review.find(filter).select('listing stars comment createdAt').sort('-createdAt').limit(req.user.role==='producer'?30:500).lean()
+  return Review.populate(rows,{path:'listing',model:Listing,select:'title'})
+}))
 const fields='name email phone role location avatar bio'
 router.get('/profile',route(req=>User.findById(req.user.id).select(fields)))
 router.patch('/profile',upload.single('avatar'),route(async req=>{
@@ -83,6 +109,7 @@ router.get('/requests',route(async req=>{
   const mine=req.user.role==='buyer'
   const filter=mine?{buyer:req.user.id}:{status:'open',deadline:{$gt:new Date()}}
   const page=Math.max(1,Math.min(10000,parseInt(req.query.page)||1))
+  if(mine&&objectId(req.query.request))filter._id=req.query.request
   const rows=await Demand.find(filter).sort('-createdAt').skip((page-1)*20).limit(21).lean()
   return {more:rows.length>20,items:rows.slice(0,20).map(({buyer,offers,...r})=>({
     ...r, offers:mine?offers:offers.filter(o=>String(o.seller)===req.user.id)
@@ -102,6 +129,7 @@ router.post('/requests/:id/offers',seller,route(async req=>{
     unit:product.unit,quantity:{$lte:product.quantity},'offers.seller':{$ne:req.user.id},'offers.99':{$exists:false}},
     {$push:{offers:offer}})
   if(!changed)throw problem(409,'offerError')
+  await queueNotice('offerAlert',changed.buyer,changed.id+'-'+req.user.id+'-'+Math.floor(Date.now()/3600000),changed.title,'/requests?request='+changed.id)
   return {ok:true}
 }))
 router.delete('/requests/:id/offers',seller,route(async req=>{

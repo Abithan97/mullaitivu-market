@@ -1,4 +1,5 @@
 import {problem} from './otp.js'
+import {evidence} from './photoCheck.js'
 import {storePhoto} from '../middleware/upload.js'
 
 export const current=()=>({$or:[{expiresAt:null},{expiresAt:{$gt:new Date()}}]})
@@ -8,7 +9,7 @@ export const nonempty=(v,max)=>typeof v==='string' && v.trim().length>0 && v.len
 export const route=fn=>async(req,res,next)=>{
   try{res.json(await fn(req,res))}catch(err){next(err)}
 }
-export async function productDetails(body,files=[]){
+export async function productDetails(body,files=[],seller,id){
   const update={}
   for(const k of ['harvestedAt','expiresAt']){
     if(body[k]===undefined)continue
@@ -21,6 +22,7 @@ export async function productDetails(body,files=[]){
     update.storage=body.storage
   }
   if(files.length||body.clearPhotos==='true'){
+    if(files.length||seller)Object.assign(update,await evidence(body,files,seller,id))
     const urls=[]
     for(const file of files)urls.push(await storePhoto(file))
     update.photos=urls

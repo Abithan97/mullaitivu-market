@@ -31,9 +31,10 @@ export default function EditListing() {
     if (busy) return;
     const form = new FormData();
     Object.entries(f).forEach(([k, v]) => form.append(k, v)); // empty price => clears price on the server
+    if(e.currentTarget.elements.gallery.disabled){setError(t('finishCam'));return}
     appendHarvest(form,e.currentTarget);
     try { await api(`/listings/${id}`, { method: 'PATCH', form }); nav('/dashboard'); }
-    catch (err) { setError(err.message); }
+    catch (err) { setError(t(err.message)); }
   };
 
   if (!f) return <p className="empty">{error || '...'}</p>;

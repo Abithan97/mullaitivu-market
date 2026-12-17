@@ -1,4 +1,5 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom';
+import Alerts from './Alerts.jsx'
 import { useShop } from '../context/Shop.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useLang } from '../context/LangContext.jsx';
@@ -19,7 +20,7 @@ export default function Navbar() {
         <select aria-label="Language" value={lang} onChange={e=>setLang(e.target.value)}>
           <option value="en">EN</option><option value="ta">தமிழ்</option><option value="si">සිංහල</option>
         </select>
-        {user&&<><Link to="/requests">{t('requirements')}</Link><Link to="/profile">{t('profile')}</Link></>}
+        {user&&<><Alerts key={user.id}/><Link to="/requests">{t('requirements')}</Link><Link to="/profile">{t('profile')}</Link></>}
         {user?.role === 'producer' && <Link to="/new">{t('addListing')}</Link>}
         {user?.role==='buyer' && <Link to="/cart" className="cart-nav">
           <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M2 3h3l3 13h11l3-9H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>

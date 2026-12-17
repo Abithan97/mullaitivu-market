@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import {useLocation} from 'react-router-dom'
+import {SellerFeedback} from '../components/Reviews.jsx'
 import Sales from '../components/Sales.jsx'
 import {Fresh} from '../components/Harvest.jsx'
 import ShareProduct from '../components/ShareProduct.jsx'
@@ -20,7 +22,14 @@ export default function Dashboard() {
     if (isProducer) api('/listings/mine').then(setListings).catch((e) => setError(e.message));
     api('/inquiries/mine').then(setInquiries).catch((e) => setError(e.message));
   };
-  useEffect(load, []);
+  const location=useLocation()
+  useEffect(()=>{
+    load()
+    const timer=setInterval(()=>{if(!document.hidden&&!isProducer)load()},30000)
+    window.addEventListener('focus',load)
+    if(location.hash==='#enquiries')requestAnimationFrame(()=>document.getElementById('enquiries')?.scrollIntoView())
+    return ()=>{window.removeEventListener('focus',load);clearInterval(timer)}
+  },[location.key]);
   const act = (path, method, body) => api(path, { method, body }).then(load).catch((e) => setError(e.message));
   const remove = (id) => window.confirm(t('confirmDelete')) && act(`/listings/${id}`, 'DELETE');
 
@@ -49,30 +58,42 @@ export default function Dashboard() {
           ))}
         </>
       )}
-      <h2>{t('enquiries')}</h2>
+      {isProducer&&<SellerFeedback listings={listings}/>}
+      <h2 id="enquiries">{t('enquiries')}</h2>
+      <p className="meta">{t(isProducer?'sellerQuestions':'buyerQuestions')} <Link to="/requests">{t('requirements')} →</Link></p>
       {!inquiries.length && <p className="empty">{t('noRequests')}</p>}
       {inquiries.map((i) => (
         <div className="line" key={i._id}>
-          <span>
+          <div>
             <strong>{i.listing?.title}</strong> · <span className={`badge ${i.status}`}>{t(i.status)}</span>
             {' '}· {new Date(i.createdAt).toLocaleDateString()}
+              {i.quotedPrice>0&&<b> · LKR {i.quotedPrice} / {i.listing?.unit}</b>}
+              {i.producerNote&&<p>{i.producerNote}</p>}
+              {i.listing&&<p><Link to={'/product/'+i.listing._id}>{t('viewProduct')} →</Link></p>}
             {i.quantityWanted ? <> · {i.quantityWanted} {i.listing?.unit}</> : null}
             {i.message && <><br /><em>"{i.message}"</em></>}
             <br /><span className="meta">
               {isProducer ? `${i.buyer?.name}, ${i.buyer?.location}` : `${t('producer')}: ${i.producer?.name}`}
             </span>
-          </span>
+          </div>
           {i.status === 'pending' && (
-            <span>
+            <div>
               {isProducer ? (
-                <>
-                  <button onClick={() => act(`/inquiries/${i._id}/status`, 'PATCH', { status: 'accepted' })}>{t('accept')}</button>{' '}
-                  <button className="secondary" onClick={() => act(`/inquiries/${i._id}/status`, 'PATCH', { status: 'declined' })}>{t('decline')}</button>
-                </>
+                <form className="reply-form" onSubmit={e=>{
+                  e.preventDefault()
+                  const f=new FormData(e.currentTarget)
+                  const status=e.nativeEvent.submitter?.value==='declined'?'declined':'accepted'
+                  act('/inquiries/'+i._id+'/status','PATCH',{status,quotedPrice:Number(f.get('quotedPrice')),producerNote:f.get('producerNote')})
+                }}>
+                  <label>{t('unitPrice')} / {i.listing?.unit}<input name="quotedPrice" type="number" required min="0.01" max="1000000" step="0.01" defaultValue={i.listing?.price}/></label>
+                  <label>{t('msgOpt')}<input name="producerNote" maxLength="500"/></label>
+                  <button value="accepted">{t('reply')}</button>{' '}
+                  <button value="declined" formNoValidate className="secondary">{t('decline')}</button>
+                </form>
               ) : (
                 <button className="secondary" onClick={() => act(`/inquiries/${i._id}/cancel`, 'PATCH')}>{t('cancel')}</button>
               )}
-            </span>
+            </div>
           )}
         </div>
       ))}
