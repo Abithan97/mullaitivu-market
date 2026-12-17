@@ -2,13 +2,14 @@ import {Router} from 'express'
 import {requireAuth,requireRole} from '../middleware/auth.js'
 import {changeOrder,checkout,quote,delivery} from '../services/checkout.js'
 import Order from '../models/Order.js'
+import {flushMail} from '../services/orderMail.js'
 const router=Router()
 const run=fn=>async(req,res,next)=>{
-  try{res.json(await fn(req))}catch(err){next(err)}
+  try{res.json(await fn(req));if(req.method!=='GET' && req.path!=='/quote')void flushMail()}catch(err){next(err)}
 }
 router.get('/pricing',run(()=>({delivery})))
 router.use(requireAuth)
-router.post('/quote',requireRole('buyer'),run(req=>quote(req.body.items)))
+router.post('/quote',requireRole('buyer'),run(req=>quote(req.body.items,null,req.user,req.body.offerId)))
 router.post('/checkout',requireRole('buyer'),run(req=>checkout(req.user,req.body)))
 const own=user=>({[user.role==='producer'?'seller':'buyer']:user.id})
 router.get('/count',run(async req=>({count:await Order.countDocuments({...own(req.user),status:'placed'})})))

@@ -13,7 +13,7 @@ const listingSchema = new mongoose.Schema({
   price: { type: Number, min: 0 },
   qualityTag: { type: String, enum: ['good', 'medium', 'needs ice'], default: 'good' },
   stockRevision:{type:Number,default:0}, openOrders:{type:Number,default:0},
-  imageUrl: String,
+  imageUrl: String, photos:[String], storage:String, harvestedAt:Date, expiresAt:{type:Date,index:true},
   location: String,
   status: { type: String, enum: ['active', 'sold'], default: 'active' },
 }, { timestamps: true });

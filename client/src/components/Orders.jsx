@@ -4,12 +4,15 @@ import {api} from '../api.js'
 import {useShop,money} from '../context/Shop.jsx'
 import {useLang} from '../context/LangContext.jsx'
 import {Breakdown} from '../pages/Cart.jsx'
+import {ReviewForm} from './Reviews.jsx'
 import {Support} from '../pages/Help.jsx'
 
 export default function Orders({seller,reload}){
   const {t}=useLang()
   const {state}=useLocation()
   const {refresh}=useShop()
+  const [reviewed,setReviewed]=useState([])
+  useEffect(()=>{if(!seller)api('/community/reviews/mine').then(setReviewed).catch(e=>setError(e.message))},[seller])
   const [page,setPage]=useState(1)
   const [data,setData]=useState(null)
   const [busy,setBusy]=useState(false)
@@ -46,6 +49,8 @@ export default function Orders({seller,reload}){
           {o.items.map(i=><div key={i.listing} className="order-product">
             <span>{i.title} · {i.quantity} {i.unit} × {money(i.price)}</span><strong>{money(i.amount)}</strong>
           </div>)}
+          {!seller&&o.status==='completed'&&o.items.map(i=><ReviewForm key={i.listing} line={i} order={o._id}
+            reviewed={reviewed.includes(i.listing)} done={id=>setReviewed(prev=>[...prev,id])}/>)}
           <p>{t('address')} · {o.address}</p>
           {seller?<p className="earnings">{t('sellerGets')} · {money(o.payment==='reversed'?0:o.net)}</p>:<Breakdown data={o}/>}
           {actions.map((status,i)=><button key={status} disabled={busy} className={i?'secondary':''} onClick={()=>change(o._id,status)}>{t('set_'+status)}</button>)}

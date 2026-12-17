@@ -24,7 +24,7 @@ export default buildConfig({
       requestChecksumCalculation:'WHEN_REQUIRED',responseChecksumValidation:'WHEN_REQUIRED',
       credentials:{accessKeyId:S3_ACCESS_KEY_ID||'',secretAccessKey:S3_SECRET_ACCESS_KEY||''}}
   })],
-  admin:{user:'admins',meta:{titleSuffix:' · Mullaitivu Market'},importMap:{baseDir:process.cwd(),importMapFile:path.resolve('app/admin/importMap.js')}},
+  admin:{user:'admins',components:{beforeDashboard:['./MarketOverview#MarketOverview']},meta:{titleSuffix:' · Mullaitivu Market'},importMap:{baseDir:process.cwd(),importMapFile:path.resolve('app/admin/importMap.js')}},
   secret:process.env.PAYLOAD_SECRET || '',
   cors:[website], graphQL:{disable:true},
   localization:{locales:['en','ta','si'],defaultLocale:'en',fallback:false},

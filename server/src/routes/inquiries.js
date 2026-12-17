@@ -5,12 +5,13 @@ import User from '../models/User.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { notifyNewInquiry, notifyInquiryStatus } from '../services/notify.js';
 
+import {visible} from '../services/catalog.js'
 const router = Router();
 
 router.post('/', requireAuth, requireRole('buyer'), async (req, res, next) => {
   try {
     const { listingId, message, quantityWanted } = req.body;
-    const listing = await Listing.findById(listingId).populate('producer', 'name email');
+    const listing = await Listing.findOne({_id:listingId,...visible()}).populate('producer', 'name email');
     if (!listing || listing.hiddenFromMarket || listing.status !== 'active') return res.status(404).json({ message: 'Listing not found or already sold' });
     if (listing.price) return res.status(409).json({message:'Use the cart for priced listings.'});
     if (quantityWanted !== undefined && quantityWanted !== '' && !(Number(quantityWanted) > 0))

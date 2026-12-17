@@ -5,6 +5,7 @@ import Suggestion from '../components/Suggestion.jsx'
 import Descriptions from '../components/Descriptions.jsx';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import {Harvest,appendHarvest} from '../components/Harvest.jsx'
 import { api } from '../api.js';
 
 export default function NewListing() {
@@ -12,7 +13,6 @@ export default function NewListing() {
   const products = useTamilProducts()
   const nav = useNavigate();
   const [f, setF] = useState({ title: '', descTamil: '', descEng: '', descSinhala: '', type: 'seafood', category: '', quantity: '', unit: 'kg', price: '', qualityTag: 'good' });
-  const [image, setImage] = useState(null);
   const [hint, setHint] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState('');
@@ -25,7 +25,7 @@ export default function NewListing() {
     if (busy) return;
     const form = new FormData();
     Object.entries(f).forEach(([k, v]) => v !== '' && form.append(k, v));
-    if (image) form.append('image', image);
+    appendHarvest(form,e.currentTarget);
     try { await api('/listings', { method: 'POST', form }); nav('/dashboard'); }
     catch (err) { setError(err.message); }
   };
@@ -52,7 +52,7 @@ export default function NewListing() {
         <button type="button" className="secondary" onClick={getHint} disabled={!f.category}>{t('hint')}</button>
       </div>
       {hint && <p className="meta">{t('hint')} · LKR {hint.min}–{hint.max}/kg</p>}
-      <label>{t('photo')}<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => setImage(e.target.files[0])} /></label>
+      <Harvest/>
       {error && <p className="error">{error}</p>}
       <button disabled={!!busy}>{t('publish')}</button>
     </form>

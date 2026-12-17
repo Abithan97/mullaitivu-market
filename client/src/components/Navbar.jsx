@@ -19,6 +19,7 @@ export default function Navbar() {
         <select aria-label="Language" value={lang} onChange={e=>setLang(e.target.value)}>
           <option value="en">EN</option><option value="ta">தமிழ்</option><option value="si">සිංහල</option>
         </select>
+        {user&&<><Link to="/requests">{t('requirements')}</Link><Link to="/profile">{t('profile')}</Link></>}
         {user?.role === 'producer' && <Link to="/new">{t('addListing')}</Link>}
         {user?.role==='buyer' && <Link to="/cart" className="cart-nav">
           <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M2 3h3l3 13h11l3-9H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
@@ -26,7 +27,7 @@ export default function Navbar() {
         {user && <Link to="/dashboard">{t(user.role==='producer'?'account':'orders')}
           {user.role==='producer' && <b className="counter" aria-label={t('placed')+' '+count}>{count}</b>}</Link>}
         {user
-          ? <button className="link" onClick={() => { logout(); nav('/'); }}>{t('logout')} ({user.name})</button>
+          ? <button className="link" onClick={() => { logout(); nav('/'); }}>{t('logout')}</button>
           : <><Link to="/login">{t('login')}</Link><Link className="join" to="/register">{t('register')}</Link></>}
       </nav>
     </header>

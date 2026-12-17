@@ -2,7 +2,10 @@ import { Router } from 'express';
 import Listing from '../models/Listing.js';
 import User from '../models/User.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
-import { upload,storePhoto } from '../middleware/upload.js';
+import { upload } from '../middleware/upload.js';
+
+import {ratings} from './community.js'
+import {visible,productDetails} from '../services/catalog.js'
 
 const router = Router();
 const esc = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -18,15 +21,15 @@ router.get('/', async (req, res, next) => {
     const { type, location, q } = req.query;
     const page = Math.max(1, parseInt(req.query.page, 10) || 1);
     const limit = Math.min(50, Math.max(1, parseInt(req.query.limit, 10) || 12));
-    const filter = { status: 'active', quantity: { $gt: 0 }, hiddenFromMarket: { $ne: true } };
+    const filter = { $and:[visible()] };
     if (TYPES.includes(type)) filter.type = type;
     if (location) filter.location = new RegExp(esc(location), 'i');
     if (q) filter.$or = ['title', 'category', 'descTamil', 'descEng', 'descSinhala'].map((k) => ({ [k]: new RegExp(esc(q), 'i') }));
     const [items, total] = await Promise.all([
-      Listing.find(filter).select('-stockRevision -openOrders').populate('producer', 'name location').sort('-featured -createdAt').skip((page - 1) * limit).limit(limit),
+      Listing.find(filter).select('-stockRevision -openOrders').populate('producer', 'name location avatar').lean().sort('-featured -createdAt').skip((page - 1) * limit).limit(limit),
       Listing.countDocuments(filter),
     ]);
-    res.json({ items, page, limit, total, pages: Math.ceil(total / limit) });
+    res.json({ items:await ratings(items), page, limit, total, pages: Math.ceil(total / limit) });
   } catch (e) { next(e); }
 });
 
@@ -41,7 +44,7 @@ router.get('/:id', requireAuth, requireRole('producer'), async (req, res, next) 
   } catch (e) { next(e); }
 });
 
-router.post('/', requireAuth, requireRole('producer'), upload.single('image'), async (req, res, next) => {
+router.post('/', requireAuth, requireRole('producer'), upload.array('image',4), async (req, res, next) => {
   try {
     const b = req.body;
     if (!b.title || !TYPES.includes(b.type) || !b.category || !(Number(b.quantity) >= 0))
@@ -53,17 +56,17 @@ router.post('/', requireAuth, requireRole('producer'), upload.single('image'), a
       producer: me._id, title: b.title, descTamil: b.descTamil, descEng: b.descEng, descSinhala: b.descSinhala,
       type: b.type, category: b.category.toLowerCase(), quantity: Number(b.quantity), unit: b.unit || 'kg',
       price: b.price ? Number(b.price) : undefined, qualityTag: QUALITY.includes(b.qualityTag) ? b.qualityTag : 'good',
-      imageUrl: req.file ? await storePhoto(req.file) : undefined, location: me.location,
+      ...await productDetails(b,req.files), location: me.location,
     });
     res.status(201).json(listing);
   } catch (e) { next(e); }
 });
 
 // Edit own listing (all fields optional; new photo replaces the old one).
-router.patch('/:id', requireAuth, requireRole('producer'), upload.single('image'), async (req, res, next) => {
+router.patch('/:id', requireAuth, requireRole('producer'), upload.array('image',4), async (req, res, next) => {
   try {
     const b = req.body;
-    if(req.file && !await Listing.exists({_id:req.params.id,producer:req.user.id}))return res.sendStatus(404)
+    if(req.files?.length && !await Listing.exists({_id:req.params.id,producer:req.user.id}))return res.sendStatus(404)
     const update = {};
     for (const k of ['title', 'descTamil', 'descEng', 'descSinhala']) if (b[k] !== undefined) update[k] = b[k];
     if (b.type !== undefined) {
@@ -86,7 +89,7 @@ router.patch('/:id', requireAuth, requireRole('producer'), upload.single('image'
       update.qualityTag = b.qualityTag;
     }
     if (b.status && ['active', 'sold'].includes(b.status)) update.status = b.status; // allows re-activating
-    if (req.file) update.imageUrl = await storePhoto(req.file);
+    Object.assign(update,await productDetails(b,req.files));
     const where = { _id:req.params.id, producer:req.user.id };
     if (update.quantity!==undefined || update.unit!==undefined) {
       const current=await Listing.findOne(where);

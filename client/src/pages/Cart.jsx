@@ -1,5 +1,5 @@
 import {useState,useEffect} from 'react'
-import {Link,useNavigate} from 'react-router-dom'
+import {Link,useNavigate,useSearchParams} from 'react-router-dom'
 import {useShop,money} from '../context/Shop.jsx'
 import {useAuth} from '../context/AuthContext.jsx'
 import {useLang} from '../context/LangContext.jsx'
@@ -14,7 +14,12 @@ export function Breakdown({data}){
 }
 
 export default function Cart(){
-  const {cart,update}=useShop()
+  const [params]=useSearchParams()
+  const offerId=params.get('offer')||null
+  return <Checkout key={offerId||'regular'} offerId={offerId}/>
+}
+function Checkout({offerId}){
+  const {cart:regular,update}=useShop()
   const {user}=useAuth()
   const {t}=useLang()
   const nav=useNavigate()
@@ -25,14 +30,15 @@ export default function Cart(){
   const [review,setReview]=useState(false)
   const [address,setAddress]=useState('')
   const [agree,setAgree]=useState(false)
+  const cart=offerId?(bill?.orders[0].items.map(i=>({...i,id:i.listing,seller:bill.orders[0].sellerName}))||[]):regular
   const items=cart.map(({id,quantity})=>({id,quantity:Number(quantity)}))
   useEffect(()=>{
-    if(!cart.length)return
+    if(!offerId&&!regular.length)return
     let live=true
-    const timer=setTimeout(()=>api('/orders/quote',{method:'POST',body:{items}})
+    const timer=setTimeout(()=>api('/orders/quote',{method:'POST',body:offerId?{offerId}:{items}})
       .then(result=>{if(live)setBill(result)}).catch(err=>{if(live)setError(err.message)}),220)
     return ()=>{live=false;clearTimeout(timer)}
-  },[cart,refresh])
+  },[regular,refresh,offerId])
   function edit(list){
     setReview(false);setError('');setBill(null);setAgree(false);update(list)
   }
@@ -46,8 +52,9 @@ export default function Cart(){
       const key='mm-payment-'+user.id+'-'+bill.revision
       const reference=localStorage.getItem(key)||crypto.randomUUID()
       localStorage.setItem(key,reference)
-      await api('/orders/checkout',{method:'POST',body:{items,address,terms:agree,revision:bill.revision,reference,payment:'demo-approved'}})
-      update([]);localStorage.removeItem(key)
+      await api('/orders/checkout',{method:'POST',body:{items,offerId,address,terms:agree,revision:bill.revision,reference,payment:'demo-approved'}})
+      if(!offerId)update([])
+      localStorage.removeItem(key)
       nav('/dashboard',{replace:true,state:{paid:true}})
     }catch(err){
       setError(err.message)
@@ -56,10 +63,11 @@ export default function Cart(){
       }
     }finally{setBusy(false)}
   }
+  if(offerId&&!bill)return <section className="panel"><Link to="/requests">← {t('requirements')}</Link><p role="status">{error?t(error):'…'}</p></section>
   if(!cart.length)return <div className="panel wide"><h2>{t('emptyCart')}</h2><Link to="/market">{t('browse')} →</Link></div>
   return <section className="shopping">
     <small>{t('place')}</small>
-    <h1>{t(review?'demoGateway':'cart')}</h1>
+    <h1>{t(review?'demoGateway':offerId?'quoteCheckout':'cart')}</h1>
     <form onSubmit={submit} className="basket">
       <div>
         {cart.map(i=>{
@@ -70,9 +78,9 @@ export default function Cart(){
               {line && <p>{money(line.price)} / {line.unit} · <b>{money(line.amount)}</b></p>}</div>
             <label>{t('quantity')} ({line?.unit||i.unit})
               <input required type="number" min={i.unit==='kg'?0.001:1} step={i.unit==='kg'?0.001:1}
-                disabled={busy||review} value={i.quantity} onChange={e=>edit(cart.map(row=>row===i?{...row,quantity:e.target.value}:row))}/>
+                disabled={busy||review||!!offerId} value={i.quantity} onChange={e=>edit(cart.map(row=>row===i?{...row,quantity:e.target.value}:row))}/>
             </label>
-            {!review&&<button disabled={busy} type="button" className="quiet" onClick={()=>edit(cart.filter(x=>x!==i))}>{t('remove')}</button>}
+            {!review&&!offerId&&<button disabled={busy} type="button" className="quiet" onClick={()=>edit(cart.filter(x=>x!==i))}>{t('remove')}</button>}
           </div>
         })}
         <div className="delivery-box">
@@ -81,7 +89,7 @@ export default function Cart(){
           <p className="meta">{t('localOnly')}</p>
           <Support/>
         </div>
-        {!review&&<Link to="/market">← {t('browse')}</Link>}
+        {!review&&<Link to={offerId?'/requests':'/market'}>← {t(offerId?'requirements':'browse')}</Link>}
       </div>
       <aside className="receipt">
         <h2>{t('summary')}</h2>

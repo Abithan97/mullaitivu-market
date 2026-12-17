@@ -15,6 +15,9 @@ import { rateLimit } from './middleware/rateLimit.js';
 import { securityHeaders } from './middleware/securityHeaders.js';
 import authRoutes from './routes/auth.js';
 import listingRoutes from './routes/listings.js';
+import community from './routes/community.js'
+import {flushMail} from './services/orderMail.js'
+import {sharePage} from './services/sharePage.js'
 import orders from './routes/orders.js';
 import inquiryRoutes from './routes/inquiries.js';
 import toolRoutes from './routes/tools.js';
@@ -41,10 +44,11 @@ app.use('/api/inquiries', inquiryRoutes);
 app.use('/api/orders',orders);
 app.use('/api', toolRoutes);
 app.use('/api/contact',contact);
+app.use('/api/community',community);
 if(process.env.NODE_ENV==='production'){
   const web=path.resolve(__dirname,'../../client/dist');
-  app.use(express.static(web));
-  app.get(/^\/(?!api\/|uploads\/).*/,(_req,res)=>res.sendFile(path.join(web,'index.html')));
+  app.use(express.static(web,{index:false}));
+  app.get(/^\/(?!api\/|uploads\/).*/,sharePage(path.join(web,'index.html')));
 }
 
 app.use((err, _req, res, _next) => {
@@ -54,4 +58,6 @@ app.use((err, _req, res, _next) => {
 });
 
 await connectDB();
+setInterval(flushMail,60000).unref()
+void flushMail()
 app.listen(process.env.PORT || 5001, () => console.log('API running on :' + (process.env.PORT || 5001)));

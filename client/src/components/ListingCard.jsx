@@ -1,17 +1,22 @@
 import { useState } from 'react';
+import {Fresh,useNow} from './Harvest.jsx'
+import {Rating} from './Reviews.jsx'
 import AddCart from './AddCart.jsx';
 import { Link } from 'react-router-dom';
 import { api } from '../api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useLang } from '../context/LangContext.jsx';
 
-export default function ListingCard({ l }) {
+export default function ListingCard({ l,detail=false }) {
   const { user } = useAuth();
   const { t } = useLang();
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ quantityWanted: '', message: '' });
   const [status, setStatus] = useState('');
 
+  const now=useNow()
+  if(Date.parse(l.expiresAt)<=now)return null
+  const path='/product/'+l._id
   const request = async (e) => {
     e.preventDefault();
     try {
@@ -24,14 +29,16 @@ export default function ListingCard({ l }) {
 
   return (
     <article className="card">
-      {l.imageUrl ? <img src={l.imageUrl} alt={l.title} loading="lazy" /> : <div className="noimg">No photo</div>}
+      {!detail&&<Link className="product-link" to={path} aria-label={l.title}>{l.imageUrl ? <img src={l.imageUrl} alt={l.title} loading="lazy" /> : <div className="noimg">{t('noImage')}</div>}</Link>}
       <div className="body">
-        <h3 lang="ta">{l.title}</h3>
-        <p className="meta">{l.category}, {l.quantity} {l.unit}, {l.location}. {t('quality')}: {l.qualityTag} ({t('sellerRated')})</p>
+        {detail?<h1>{l.title}</h1>:<h3><Link to={path}>{l.title}</Link></h3>}
+        <Rating value={l.rating}/>
+        <Fresh item={l}/>
+        <p className="meta">{l.category}, {l.quantity} {t(l.unit)}, {l.location}. {t('quality')}: {l.qualityTag} ({t('sellerRated')})</p>
         {l.descTamil && <p lang="ta">{l.descTamil}</p>}
         {l.descEng && <p>{l.descEng}</p>}
         {l.descSinhala && <p lang="si">{l.descSinhala}</p>}
-        <p className="price">{l.price ? `LKR ${l.price}/${l.unit} ` : t('priceOnRequest')}</p>
+        <p className="price">{l.price ? `LKR ${l.price}/${t(l.unit)} ` : t('priceOnRequest')}</p>
         <p className="meta">{t('producer')}: {l.producer?.name}</p>
         {l.price>0 && <p className="meta">{t('priceHint')}</p>}
         {user?.role==='buyer' && l.price>0 && <AddCart item={l}/>}

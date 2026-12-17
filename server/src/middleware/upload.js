@@ -13,7 +13,7 @@ const s3=S3_BUCKET?new S3Client({
   credentials:{accessKeyId:S3_ACCESS_KEY_ID,secretAccessKey:S3_SECRET_ACCESS_KEY}
 }):null
 const extensions={'image/png':'.png','image/jpeg':'.jpg','image/webp':'.webp'}
-export const upload=multer({storage:multer.memoryStorage(),limits:{fileSize:5_000_000,files:1,fields:20}})
+export const upload=multer({storage:multer.memoryStorage(),limits:{fileSize:5_000_000,files:4,fields:28}})
 export async function storePhoto(file){
   const body=file.buffer
   const mime=body.subarray(0,8).toString('hex')==='89504e470d0a1a0a'?'image/png':

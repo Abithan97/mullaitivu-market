@@ -4,6 +4,7 @@ import Suggestion from '../components/Suggestion.jsx'
 import Descriptions from '../components/Descriptions.jsx';
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import {Harvest,appendHarvest} from '../components/Harvest.jsx'
 import { api } from '../api.js';
 import { useLang } from '../context/LangContext.jsx';
 
@@ -13,16 +14,16 @@ export default function EditListing() {
   const nav = useNavigate();
   const { t } = useLang();
   const [f, setF] = useState(null);
-  const [image, setImage] = useState(null);
+  const [initial,setInitial]=useState({})
   const [error, setError] = useState('');
   const [busy, setBusy] = useState('');
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
 
   useEffect(() => {
-    api(`/listings/${id}`).then((l) => setF({
+    api(`/listings/${id}`).then((l) => {setInitial(l);setF({
       title: l.title, descTamil: l.descTamil || '', descEng: l.descEng || '', descSinhala: l.descSinhala || '', type: l.type, category: l.category,
       stockRevision: l.stockRevision || 0, quantity: l.quantity, unit: l.unit, price: l.price ?? '', qualityTag: l.qualityTag,
-    })).catch((e) => setError(e.message));
+    })}).catch((e) => setError(e.message));
   }, [id]);
 
   const submit = async (e) => {
@@ -30,7 +31,7 @@ export default function EditListing() {
     if (busy) return;
     const form = new FormData();
     Object.entries(f).forEach(([k, v]) => form.append(k, v)); // empty price => clears price on the server
-    if (image) form.append('image', image);
+    appendHarvest(form,e.currentTarget);
     try { await api(`/listings/${id}`, { method: 'PATCH', form }); nav('/dashboard'); }
     catch (err) { setError(err.message); }
   };
@@ -54,7 +55,7 @@ export default function EditListing() {
         <label>{t('quality')}<select value={f.qualityTag} onChange={set('qualityTag')}><option value="good">{t('good')}</option><option value="medium">{t('medium')}</option><option value="needs ice">{t('needs ice')}</option></select></label>
       </div>
       <label>{t('price')}<input type="number" min="1" step="0.01" value={f.price} onChange={set('price')} /></label>
-      <label>{t('photo')} ({t('keepPhoto')})<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => setImage(e.target.files[0])} /></label>
+      <Harvest initial={initial}/>
       {error && <p className="error">{error}</p>}
       <button disabled={!!busy}>{t('save')}</button>
     </form>

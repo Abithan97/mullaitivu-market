@@ -1,4 +1,7 @@
 import { useEffect, useState } from 'react';
+import Sales from '../components/Sales.jsx'
+import {Fresh} from '../components/Harvest.jsx'
+import ShareProduct from '../components/ShareProduct.jsx'
 import Orders from '../components/Orders.jsx';
 import { Link } from 'react-router-dom';
 import { api } from '../api.js';
@@ -25,14 +28,17 @@ export default function Dashboard() {
     <div className="panel wide">
       <img className="page-photo" src="/images/coast.webp" alt="" />
       {error && <p className="error">{error}</p>}
+      {isProducer&&<Sales listings={listings}/>}
       <Orders seller={isProducer} reload={load}/>
       {isProducer && (
         <>
           <h2>{t('myListings')}</h2>
           {listings.map((l) => (
             <div className="line" key={l._id}>
-              <span>{l.hiddenFromMarket && <span className="badge declined">Hidden by admin</span>} <strong>{l.title}</strong>, {l.quantity} {l.unit}, {t(l.quantity<=0?'outStock':l.status)}{l.openOrders>0 && <> · {t('inProgress')} {l.openOrders}</>}</span>
+              <span>{l.hiddenFromMarket && <span className="badge declined">Hidden by admin</span>} <strong>{l.title}</strong>, {l.quantity} {l.unit}, {t(l.quantity<=0?'outStock':l.status)}{l.openOrders>0 && <> · {t('inProgress')} {l.openOrders}</>}<Fresh item={l}/></span>
               <span>
+                {l.status==='active'&&!l.hiddenFromMarket&&l.quantity>0&&!(Date.parse(l.expiresAt)<=Date.now())&&<>
+                  <Link to={'/product/'+l._id}>{t('viewProduct')} ↗</Link> <ShareProduct item={l}/> </>}
                 <Link className="button secondary" to={`/edit/${l._id}`}>{t('edit')}</Link>{' '}
                 {l.status === 'active'
                   ? <button className="secondary" onClick={() => act(`/listings/${l._id}/sold`, 'PATCH')}>{t('markSold')}</button>

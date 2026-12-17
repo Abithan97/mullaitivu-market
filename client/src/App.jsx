@@ -5,6 +5,9 @@ import {useLocation} from 'react-router-dom'
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { ShopProvider } from './context/Shop.jsx'
 import { Terms } from './pages/Help.jsx'
+import Product from './pages/Product.jsx'
+import Profile from './pages/Profile.jsx'
+import Requests from './pages/Requests.jsx'
 import Cart from './pages/Cart.jsx'
 import Account from './components/Account.jsx'
 import Navbar from './components/Navbar.jsx';
@@ -34,9 +37,12 @@ export default function App() {
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/how-it-works" element={<Guide />} />
+          <Route path="/product/:id" element={<Product/>}/>
+          <Route path="/profile" element={<Guard><Profile/></Guard>}/>
+          <Route path="/requests" element={<Guard><Requests/></Guard>}/>
           <Route path="/market" element={<Browse />} />
           <Route path="*" element={<Navigate to="/" replace />} />
-          <Route path="/forgot-password" element={<Account reset/>} />
+          <Route path="/forgot-password" element={<Account key="reset" reset />} />
           <Route path="/terms" element={<Terms/>} />
           <Route path="/cart" element={<Guard role="buyer"><Cart/></Guard>} />
           <Route path="/login" element={<Login />} />
