@@ -1,3 +1,4 @@
+import {useShop,money} from '../context/Shop.jsx'
 import { useState } from 'react';
 import {Fresh,useNow} from './Harvest.jsx'
 import {Rating} from './Reviews.jsx'
@@ -8,6 +9,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useLang } from '../context/LangContext.jsx';
 
 export default function ListingCard({ l,detail=false }) {
+  const {delivery}=useShop()
   const { user } = useAuth();
   const { t } = useLang();
   const [open, setOpen] = useState(false);
@@ -43,7 +45,7 @@ export default function ListingCard({ l,detail=false }) {
         {l.descSinhala && <p lang="si">{l.descSinhala}</p>}
         <p className="price">{l.price ? `LKR ${l.price}/${t(l.unit)} ` : t('priceOnRequest')}</p>
         <p className="meta">{t('producer')}: {l.producer?.name}</p>
-        {l.price>0 && <p className="meta">{t('priceHint')}</p>}
+        {l.price>0 && <p className="meta">{t('priceHint')}{delivery!==null && <><br/>{t('delivery')} · {money(delivery)} {t('perSeller')}</>}</p>}
         {user?.role==='buyer' && l.price>0 && <AddCart item={l}/>}
         {user?.role === 'buyer' && !open && <button className="secondary" onClick={() => setOpen(true)}>{t('askPrice')}</button>}
         {open && (
@@ -58,7 +60,7 @@ export default function ListingCard({ l,detail=false }) {
             <button type="button" className="secondary" onClick={() => setOpen(false)}>{t('cancel')}</button>
           </form>
         )}
-        {!user && <p className="meta"><Link to="/login">{t('buyerLogin')}</Link></p>}
+        {!user && <p className="meta"><Link to="/login" state={{productId:l._id}}>{t('buyerLogin')}</Link></p>}
         {status && <p role="status" className="meta">{status}</p>}
       </div>
     </article>

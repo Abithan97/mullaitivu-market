@@ -1,3 +1,4 @@
+import AccountHelp from '../components/AccountHelp.jsx'
 import {useState,useEffect} from 'react'
 import {Link} from 'react-router-dom'
 import {useLang} from '../context/LangContext.jsx'
@@ -32,6 +33,7 @@ function Steps(){
 }
 
 export function Home(){
+  const {user}=useAuth()
   const {t,data,photo,copy}=useCopy()
   const [items,setItems]=useState([])
   useEffect(()=>{api('/listings?limit=3').then(r=>setItems(r.items)).catch(()=>setItems([]))},[])
@@ -41,6 +43,7 @@ export function Home(){
       <img src={photo('hero','coast')} alt="" fetchpriority="high"/>
       <div className="lead"><small>{t('place')}</small><h1>{copy('headline')}</h1><p>{copy('intro')}</p><Actions/></div>
     </section>
+    {!user && <AccountHelp/>}
     <section className="block">
       <div className="sectionTitle"><h2>{t('categories')}</h2><Link to="/market">{t('allTypes')} →</Link></div>
       <div className="departments">
