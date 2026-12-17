@@ -81,3 +81,11 @@ button.share-product{display:inline-flex;vertical-align:middle;gap:.45rem;paddin
 @media(max-width:1050px){.alerts{position:static}.nav{position:relative;z-index:3}.alert-list{left:50%;transform:translateX(-50%);top:100%}}
 /* Keep handwritten codes and product edges in frame. */
 .gallery>img,.photo-grid img{object-fit:contain;background:#eef2ea}
+
+.community-page :is(h1,h2,h3,p){overflow-wrap:anywhere}
+.community-page h1{font-size:clamp(1.8rem,3.6vw,3.4rem);line-height:1.2}
+.community-page:lang(ta) :is(h1,h2),.community-page:lang(si) :is(h1,h2){
+  font-size:clamp(1.3rem,2.3vw,2.15rem);line-height:1.5;letter-spacing:normal
+}
+.community-page .steps h3{line-height:1.5}
+.community-page .split img{max-height:none}

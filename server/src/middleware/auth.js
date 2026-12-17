@@ -15,3 +15,11 @@ export async function requireAuth(req, res, next) {
 }
 export const requireRole = (role) => (req, res, next) =>
   req.user?.role === role ? next() : res.status(403).json({ message: 'This account cannot do that' })
+
+// Public catalogue reads may include a profile only after full session verification.
+export function catalogueViewer(req,res,next){
+  res.vary('Authorization')
+  res.set('Cache-Control','private, no-store')
+  if(!req.headers.authorization)return next()
+  return requireAuth(req,res,next)
+}

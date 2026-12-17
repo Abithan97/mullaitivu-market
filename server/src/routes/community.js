@@ -1,7 +1,7 @@
 import {Mail,queueNotice} from '../services/orderMail.js'
 import {Router} from 'express'
 import mongoose from 'mongoose'
-import {requireAuth,requireRole} from '../middleware/auth.js'
+import {catalogueViewer,requireAuth,requireRole} from '../middleware/auth.js'
 import {upload,storePhoto} from '../middleware/upload.js'
 import {Review,Demand} from '../models/Community.js'
 import Order from '../models/Order.js'
@@ -22,12 +22,13 @@ export async function ratings(items){
   const map=new Map(stats.map(s=>[String(s._id),s]))
   return items.map(item=>({...item,rating:map.get(String(item._id))}))
 }
-router.get('/products/:id',route(async(req,res)=>{
-  res.set('Cache-Control','no-store')
+router.get('/products/:id',catalogueViewer,route(async(req,res)=>{
   const _id=req.params.id
   if(!objectId(_id))throw problem(404,'unavailable')
-  const item=await Listing.findOne({_id,...visible()}).select('-openOrders -stockRevision')
-    .populate('producer',sellerFields).lean()
+  const query=Listing.findOne({_id,...visible()}).select('-openOrders -stockRevision')
+  if(req.user)query.populate('producer',sellerFields)
+  else query.select('-producer')
+  const item=await query.lean()
   if(!item)throw problem(404,'unavailable')
   const [rated]=await ratings([item])
   const reviews=await Review.find({listing:_id}).select('comment stars createdAt').sort('-createdAt').limit(30)

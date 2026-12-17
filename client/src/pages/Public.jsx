@@ -5,6 +5,8 @@ import {useLang} from '../context/LangContext.jsx'
 import {useAuth} from '../context/AuthContext.jsx'
 import {useSite} from '../context/Site.jsx'
 import {api} from '../api.js'
+import {community} from '../i18n/community.js'
+import {useShop,money} from '../context/Shop.jsx'
 import {Support} from './Help.jsx'
 import ListingCard from '../components/ListingCard.jsx'
 
@@ -62,12 +64,36 @@ export function Home(){
   </>
 }
 
+function Topics({title,rows}){
+  return <section className="block"><h2>{title}</h2>
+    <div className="steps">{rows.map(([heading,text],index)=>
+      <article key={heading}><small>0{index+1}</small><h3>{heading}</h3><p>{text}</p></article>
+    )}</div>
+  </section>
+}
+
 export function About(){
   const {t,copy,photo}=useCopy()
-  return <><section className="split"><div><small>{t('about')}</small><h1>{copy('aboutTitle')}</h1>
-    <p>{copy('story')}</p><p>{copy('mission')}</p><Actions/></div><img src={photo('aboutPhoto','trade')} alt=""/></section>
+  const {lang}=useLang()
+  const {delivery}=useShop()
+  const words=community[lang]||community.en
+  return <div className="community-page">
+    <section className="split"><div><small>{t('about')}</small><h1>{words.title}</h1>
+      <p>{copy('story')}</p><p>{copy('mission')}</p><Actions/></div>
+      <img src={photo('aboutPhoto','trade')} alt=""/></section>
+    <Topics title={words.benefits} rows={words.people}/>
     <section className="split compact"><img src={photo('vendorPhoto','vendor')} alt=""/><div>
-      <h2>{t('languages')}</h2><p>{copy('translationInfo')}</p><Link to="/how-it-works">{t('guide')} →</Link></div></section></>
+      <h2>{t('languages')}</h2><p>{copy('translationInfo')}</p><Link to="/how-it-works">{t('guide')} →</Link></div></section>
+    <Topics title={words.ai} rows={words.tools}/>
+    <Topics title={words.market} rows={words.details}/>
+    <section className="split compact"><img loading="lazy" src={photo('producePhoto','produce')} alt=""/><div>
+      <h2>{t('fees')}</h2><p>{words.example}</p>
+      {delivery!=null && <p>{t('delivery')} · {money(delivery)} {t('perSeller')}<br/>
+        <strong>{t('total')} · {money(1100000+delivery)}</strong></p>}
+      <p className="demo-note">{t('demoNote')}</p><Link to="/terms">{t('terms')} →</Link>
+    </div></section>
+    <section className="block"><h2>{words.help}</h2><p>{words.privacy}</p><Support/></section>
+  </div>
 }
 
 export function FAQ(){

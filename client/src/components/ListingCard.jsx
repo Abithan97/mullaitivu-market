@@ -44,7 +44,7 @@ export default function ListingCard({ l,detail=false }) {
         {l.descEng && <p>{l.descEng}</p>}
         {l.descSinhala && <p lang="si">{l.descSinhala}</p>}
         <p className="price">{l.price ? `LKR ${l.price}/${t(l.unit)} ` : t('priceOnRequest')}</p>
-        <p className="meta">{t('producer')}: {l.producer?.name}</p>
+        {user && !detail && l.producer?.name && <p className="meta">{t('producer')}: {l.producer.name}</p>}
         {l.price>0 && <p className="meta">{t('priceHint')}{delivery!==null && <><br/>{t('delivery')} · {money(delivery)} {t('perSeller')}</>}</p>}
         {user?.role==='buyer' && l.price>0 && <AddCart item={l}/>}
         {user?.role === 'buyer' && !open && <button className="secondary" onClick={() => setOpen(true)}>{t('askPrice')}</button>}

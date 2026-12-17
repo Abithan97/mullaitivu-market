@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import Listing from '../models/Listing.js';
 import User from '../models/User.js';
-import { requireAuth, requireRole } from '../middleware/auth.js';
+import { catalogueViewer, requireAuth, requireRole } from '../middleware/auth.js';
 import { upload } from '../middleware/upload.js';
 
 import {challenge,enabled} from '../services/photoCheck.js'
@@ -24,7 +24,7 @@ const validPrice=n=>n>0&&n<=1000000&&Math.round(n*100)/100===n;
 const QUALITY = ['good', 'medium', 'needs ice'];
 
 // Pagination: ?page=1&limit=12  ->  { items, page, limit, total, pages }
-router.get('/', async (req, res, next) => {
+router.get('/', catalogueViewer, async (req, res, next) => {
   try {
     const { type, location, q } = req.query;
     const page = Math.max(1, parseInt(req.query.page, 10) || 1);
@@ -33,8 +33,11 @@ router.get('/', async (req, res, next) => {
     if (TYPES.includes(type)) filter.type = type;
     if (location) filter.location = new RegExp(esc(location), 'i');
     if (q) filter.$or = ['title', 'category', 'descTamil', 'descEng', 'descSinhala'].map((k) => ({ [k]: new RegExp(esc(q), 'i') }));
+    const query=Listing.find(filter).select('-stockRevision -openOrders')
+    if(req.user)query.populate('producer','name location avatar')
+    else query.select('-producer')
     const [items, total] = await Promise.all([
-      Listing.find(filter).select('-stockRevision -openOrders').populate('producer', 'name location avatar').lean().sort('-featured -createdAt').skip((page - 1) * limit).limit(limit),
+      query.lean().sort('-featured -createdAt').skip((page - 1) * limit).limit(limit),
       Listing.countDocuments(filter),
     ]);
     res.json({ items:await ratings(items), page, limit, total, pages: Math.ceil(total / limit) });

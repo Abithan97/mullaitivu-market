@@ -36,9 +36,9 @@ export default function Product(){
         {pictures.length>1&&<div className="thumbnails">{pictures.map((src,i)=>
           <button key={src} aria-pressed={i===photo} onClick={()=>pick(i)}><img src={src} alt={item.title+' '+(i+1)}/></button>)}</div>}
         {pictures.length>0&&<PhotoInfo info={item.photoChecks?.[photo]}/>}
-        <div className="identity"><Avatar person={item.producer}/><div><small>{t('producer')}</small><h3>{item.producer?.name}</h3>
+        {user && item.producer && <><div className="identity"><Avatar person={item.producer}/><div><small>{t('producer')}</small><h3>{item.producer?.name}</h3>
           <span>{item.producer?.location}</span></div></div>
-        {item.producer?.bio&&<p>{item.producer.bio}</p>}
+        {item.producer?.bio&&<p>{item.producer.bio}</p>}</>}
       </div>
       <div>
         <ListingCard l={item} detail/>
